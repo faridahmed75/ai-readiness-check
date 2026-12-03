@@ -27,9 +27,10 @@ header.top::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events
 .brand{display:flex;align-items:center;padding:18px max(5vw,16px) 0;max-width:1180px;margin:0 auto}
 .mark{width:26px;height:22px;position:relative}.mark i{position:absolute;width:12px;height:18px;transform:skewX(-18deg);border-radius:2px}
 .mark i:first-child{left:2px;top:4px;background:var(--yel)}.mark i:last-child{left:12px;top:0;background:#2CB0FC}
-.hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
-h1{font-size:clamp(30px,4.2vw,46px);line-height:1.06;margin:0 0 10px;text-wrap:balance;font-weight:800}
-.lead{color:#C7D3EE;margin:0 0 22px;max-width:58ch}
+.hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(18px,2.5vw,28px);align-items:stretch}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.06;margin:0 0 10px;text-wrap:balance;font-weight:800;max-width:none}
+.lead{color:#C7D3EE;margin:0 0 28px;max-width:none;text-wrap:pretty}
+.hero.tall .panel{align-self:start}.panel[hidden]{display:none}
 .card{--ink:#191B22;--mut:#5b6475;--line:#e2e7ef;--soft:#eef3fa;--blue:#0054B8;background:#fff;color:var(--ink);border-radius:18px;padding:clamp(20px,3vw,32px);box-shadow:0 30px 80px -24px rgba(0,43,220,.6)}
 .prog{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:8px}
 .bar{height:6px;background:var(--soft);border-radius:9px;overflow:hidden;margin-bottom:22px}.bar b{display:block;height:100%;background:linear-gradient(90deg,var(--el),var(--blue));transition:width .3s}
@@ -45,10 +46,12 @@ button.b{min-height:46px;padding:0 20px;border-radius:11px;border:0;font:700 15p
 .pri{background:#0054B8;color:#fff;box-shadow:0 8px 20px -10px rgba(0,84,184,.7)}.pri:hover{background:#00479c}.pri:disabled{background:#E6EEF9;color:#8FA3C2;box-shadow:none;cursor:not-allowed}.go{background:var(--yel);color:#191B22;box-shadow:none}.go:hover{background:#f0ad00}
 .sec{background:transparent;color:var(--mut);border:1.5px solid var(--line)!important}
 :focus-visible{outline:3px solid #2CB0FC;outline-offset:2px}
-.panel{color:#fff}.panel h2{font-size:15px;margin:0 0 14px;color:#C7D3EE;font-weight:700}
-.meter{margin-bottom:16px}.meter div{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+.panel{color:#fff;display:flex;flex-direction:column;background:rgba(8,12,34,.62);border:1px solid rgba(140,170,255,.22);border-radius:18px;padding:clamp(20px,3vw,32px);backdrop-filter:blur(10px);box-shadow:0 30px 80px -30px rgba(0,43,220,.5)}
+.panel h2{font-size:17px;margin:0 0 6px;color:#fff;font-weight:700}.panel .sub{font-size:13px;color:#9AA6C1;margin:0 0 22px}
+#meters{display:flex;flex-direction:column;gap:22px;flex:1}.panel .tot{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid rgba(140,170,255,.22);padding-top:16px;margin-top:22px;font-weight:700}.panel .tot b{font-size:28px;color:var(--yel)}
+.meter{margin:0}.meter div{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
 .meter .t{height:10px;border-radius:9px;background:rgba(255,255,255,.14);margin-top:6px;overflow:hidden}.meter .t i{display:block;height:100%;background:var(--yel);border-radius:9px;transition:width .4s}
-.note{font-size:13px;color:#9AA6C1;margin-top:18px}
+.note{font-size:13px;color:#9AA6C1;margin:12px 0 0}
 form.f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
 label{font-size:14px;font-weight:600;display:grid;gap:6px}
 input,select{font:16px Manrope,sans-serif;min-height:46px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
@@ -81,16 +84,16 @@ input,select{font:16px Manrope,sans-serif;min-height:46px;padding:0 12px;border-
 <header class="top">
   <div class="brand"><img src="logo.png" alt="JoulesLabs" width="150" height="31"></div>
   <div class="band wrap" style="padding-top:28px">
+    <h1 id="ttl">How ready is your business for AI and automation?</h1>
+    <p class="lead" id="sub">Answer 15 short questions — about 5 minutes — and get your AI Readiness score, your level, insights for four areas and a recommended next step.</p>
     <div class="hero">
-      <div>
-        <h1 id="ttl">How ready is your business for AI and automation?</h1>
-        <p class="lead" id="sub">Answer 15 short questions — about 5 minutes — and get your AI Readiness score, your level, insights for four areas and a recommended next step.</p>
-        <div class="card" id="app" aria-live="polite"></div>
-      </div>
+      <div class="card" id="app" aria-live="polite"></div>
       <aside class="panel" id="side">
-        <h2>Your readiness, building as you answer</h2>
+        <h2>Your readiness</h2>
+        <p class="sub">Building as you answer</p>
         <div id="meters"></div>
-        <p class="note">Your score is out of 60. There are no wrong answers — every level has a clear next step.</p>
+        <div class="tot"><span>Total score</span><span><b id="tot">0</b> / 60</span></div>
+        <p class="note">There are no wrong answers — every level has a clear next step.</p>
       </aside>
     </div>
   </div>
@@ -143,9 +146,9 @@ try{const s=JSON.parse(sessionStorage.getItem('jl-aira')||'null');if(s&&Array.is
 const save=()=>{try{sessionStorage.setItem('jl-aira',JSON.stringify(st))}catch(e){}};
 const areaScore=k=>{const idx=Q.map((q,i)=>q[0]===k?i:-1).filter(i=>i>=0);const s=idx.reduce((t,i)=>t+st.a[i],0);return{s,mx:idx.length*4,pc:s/(idx.length*4)}};
 const band=pc=>pc>=.75?2:pc>=.5?1:0;
-function drawMeters(){meters.innerHTML=AREAS.map((n,k)=>{const x=areaScore(k);return `<div class="meter"><div><span>${n}</span><span>${x.s} / ${x.mx}</span></div><div class="t"><i style="width:${x.pc*100}%"></i></div></div>`}).join('')}
+function drawMeters(){document.getElementById('tot').textContent=st.a.reduce((t,x)=>t+x,0);meters.innerHTML=AREAS.map((n,k)=>{const x=areaScore(k);return `<div class="meter"><div><span>${n}</span><span>${x.s} / ${x.mx}</span></div><div class="t"><i style="width:${x.pc*100}%"></i></div></div>`}).join('')}
 function step(){
-  drawMeters();save();
+  drawMeters();save();document.querySelector('.hero').classList.toggle('tall',st.i===15);
   if(st.i<15){const q=Q[st.i];
     app.innerHTML=`<div class="prog"><span>Question ${st.i+1} of 15</span><span>${Math.round(st.i/15*100)}% complete</span></div><div class="bar"><b style="width:${st.i/15*100}%"></b></div>
     <div class="area">${AREAS[q[0]]}</div><div class="q" id="qt">${q[1]}</div>
