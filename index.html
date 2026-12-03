@@ -42,7 +42,8 @@ h1{font-size:clamp(30px,4.2vw,46px);line-height:1.06;margin:0 0 10px;text-wrap:b
 .opt span{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:700}
 .opt[aria-pressed=true] span{background:var(--blue);border-color:var(--blue);color:#fff}
 .nav{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
-button.b{min-height:46px;padding:0 20px;border-radius:11px;border:0;font:700 15px Manrope,sans-serif;cursor:pointer}
+a.b{display:inline-flex;align-items:center;text-decoration:none}
+button.b,a.b{min-height:46px;padding:0 20px;border-radius:11px;border:0;font:700 15px Manrope,sans-serif;cursor:pointer}
 .pri{background:#0054B8;color:#fff;box-shadow:0 8px 20px -10px rgba(0,84,184,.7)}.pri:hover{background:#00479c}.pri:disabled{background:#E6EEF9;color:#8FA3C2;box-shadow:none;cursor:not-allowed}.go{background:var(--yel);color:#191B22;box-shadow:none}.go:hover{background:#f0ad00}
 .sec{background:transparent;color:var(--mut);border:1.5px solid var(--line)!important}
 :focus-visible{outline:3px solid #2CB0FC;outline-offset:2px}
@@ -112,6 +113,8 @@ input,select{font:16px Manrope,sans-serif;min-height:46px;padding:0 12px;border-
 {
 // ===== Paste your Google Apps Script web app URL here (Step 4 of the guide) =====
 const SCRIPT_URL="https://script.google.com/macros/s/AKfycbyL811PTUM3-SsddH38FxDrC6trTozOEwkPM_ihPH1lnY2QM7ShNnEyOI-GSSUbfRv-Gg/exec";
+// Booking page opened by "Book my assessment" / "Book a discovery call" (grades A, B, C)
+const BOOKING_URL="https://calendar.google.com/calendar/u/0/r?pli=1";
 // =================================================================================
 const AREAS=["Operations & Workload","Data & Systems","People & Ways of Working","Vision & Priorities"];
 const Q=[
@@ -206,10 +209,10 @@ function result(){
   <div class="scale">${LV.slice().reverse().map(l=>`<div class="${l===L?'on':''}">${l.l}<small>${l.r}</small></div>`).join('')}</div></div></div>
   <div class="areas">${ar.map(a=>{const b=band(a.pc),t=["Early","Developing","Strong"][b];return `<div class="ac"><h3>${a.n}<span class="tag ${t}">${t}</span></h3><div class="t"><i style="width:${a.pc*100}%"></i></div><p><b style="color:var(--ink)">${a.s} / ${a.mx}</b> — ${MSG[a.n][b]}</p></div>`}).join('')}</div>
   <p style="margin:18px 0 0"><b>Strongest area:</b> ${best.n} &nbsp;·&nbsp; <b>Area to focus on:</b> ${foc.n}${st.p?` &nbsp;·&nbsp; <b>Your priority:</b> ${esc(st.p)}`:''}</p>
-  <div class="cta"><div><div class="area">Recommended next step</div><strong>${L.n}</strong></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="b pri go" id="go">${L.b}</button><button class="b sec" id="cp">Copy my result</button></div></div>
+  <div class="cta"><div><div class="area">Recommended next step</div><strong>${L.n}</strong></div><div style="display:flex;gap:10px;flex-wrap:wrap">${L.g!=="D"&&BOOKING_URL?`<a class="b pri go" id="go" href="${BOOKING_URL}" target="_blank" rel="noopener">${L.b}</a>`:`<button class="b pri go" id="go">${L.b}</button>`}<button class="b sec" id="cp">Copy my result</button></div></div>
   <p class="small" id="msg" style="margin:12px 0 0"></p>`;
   send(tot,L);
-  document.getElementById('go').onclick=()=>{document.getElementById('msg').textContent='Thank you — our team will contact you shortly to arrange the next step. You can also write to hello@jouleslabs.com.'};
+  document.getElementById('go').onclick=()=>{document.getElementById('msg').textContent=L.g==="D"?'Thank you — we will email you our getting-started guide shortly. You can also write to hello@jouleslabs.com.':'Pick a time that suits you in the booking page that has opened. You can also write to hello@jouleslabs.com.'};
   document.getElementById('cp').onclick=async()=>{const txt=`AI Readiness result — ${st.c.co}\nScore: ${tot}/60 (${L.l})\n${ar.map(a=>`${a.n}: ${a.s}/${a.mx}`).join('\n')}\nNext step: ${L.n}`;
     try{await navigator.clipboard.writeText(txt);document.getElementById('msg').textContent='Result copied.'}catch(e){document.getElementById('msg').textContent='Copy is not available here.'}};
 }
