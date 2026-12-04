@@ -66,7 +66,7 @@ input,select{font:16px Manrope,sans-serif;min-height:46px;padding:0 12px;border-
 .scale div{background:var(--soft);border-radius:8px;padding:8px;text-align:center;font-size:13px;font-weight:700}.scale div small{display:block;font-weight:500;color:var(--mut)}
 .scale .on{background:var(--yel);color:#191B22}.scale .on small{color:#4a3c00}
 .areas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}
-.ac{border:1.5px solid var(--line);border-radius:14px;padding:16px}
+.ac{border:1.5px solid var(--line);border-radius:14px;padding:16px}.ac:last-child:nth-child(odd){grid-column:1/-1}
 .ac h3{margin:0;font-size:16px;display:flex;justify-content:space-between;gap:8px}
 .tag{font-size:12px;padding:2px 10px;border-radius:20px;background:var(--soft);white-space:nowrap}.tag.Strong{background:#d9f2dd;color:#14532d}.tag.Developing{background:#fff2cc;color:#5c4400}.tag.Early{background:#e0f2fe;color:#075985}
 .ac .t{height:8px;border-radius:9px;background:var(--soft);margin:10px 0}.ac .t i{display:block;height:100%;background:var(--blue);border-radius:9px}
@@ -86,7 +86,7 @@ input,select{font:16px Manrope,sans-serif;min-height:46px;padding:0 12px;border-
   <div class="brand"><img src="logo.png" alt="JoulesLabs" width="150" height="31"></div>
   <div class="band wrap" style="padding-top:28px">
     <h1 id="ttl">How ready is your business for AI and automation?</h1>
-    <p class="lead" id="sub">Answer 15 short questions — about 5 minutes — and get your AI Readiness score, your level, insights for four areas and a recommended next step.</p>
+    <p class="lead" id="sub">Answer 15 short questions — about 5 minutes — and get your AI Readiness score, your level, insights for five areas and a recommended next step.</p>
     <div class="hero">
       <div class="card" id="app" aria-live="polite"></div>
       <aside class="panel" id="side">
@@ -102,7 +102,7 @@ input,select{font:16px Manrope,sans-serif;min-height:46px;padding:0 12px;border-
 
 <section class="band wrap" style="border-top:0">
   <div class="how">
-    <div><h3>1. Answer 15 questions</h3><p>About your operations, data and systems, teams and priorities. Each answer scores 1 to 4.</p></div>
+    <div><h3>1. Answer 15 questions</h3><p>About leadership, processes, data and systems, people and readiness to act. Each answer scores 1 to 4.</p></div>
     <div><h3>2. See your result</h3><p>Your score out of 60, your readiness level and practical insights for each area — instantly.</p></div>
     <div><h3>3. Take the next step</h3><p>We recommend the right next step, from a getting-started guide to an onsite AI Readiness Assessment.</p></div>
   </div>
@@ -116,32 +116,29 @@ const SCRIPT_URL="https://script.google.com/macros/s/AKfycbyL811PTUM3-SsddH38FxD
 // Booking page opened by "Book my assessment" / "Book a discovery call" (grades A, B, C)
 const BOOKING_URL="https://calendar.google.com/calendar/u/0/r?pli=1";
 // =================================================================================
-const AREAS=["Operations & Workload","Data & Systems","People & Ways of Working","Vision & Priorities"];
+const AREAS=["Leadership & Intent", "Workload & Processes", "Data & Systems", "People & Experience", "Readiness to Act"];
 const Q=[
-[0,"Roughly how many transactions does your business handle each month (orders, invoices, requests, applications)?",["Fewer than 100","100 – 1,000","1,000 – 10,000","More than 10,000"]],
-[0,"How much of your teams' time goes into routine tasks such as data entry, checking and reporting — time that could go to higher-value work?",["Under 10%","10 – 25%","25 – 50%","Over 50%"]],
-[0,"How consistent are your main workflows across teams or branches?",["Each team works its own way","Some steps are shared","Mostly consistent","Documented and consistent"]],
-[0,"How often do hand-offs, re-checks or waiting slow down your workflows?",["Rarely","Sometimes","Often","Very often"]],
-[1,"Where is most of your business information kept?",["Mostly on paper","In spreadsheets and email","In business software (accounting, ERP, CRM)","In connected systems"]],
-[1,"How quickly can managers get the figures they need?",["It takes a lot of manual work","Within a few days","Within a day","Instantly, on dashboards"]],
-[1,"Which software supports your core operations?",["Mainly paper-based processes","Basic tools such as Excel","One or two core systems","Several connected systems"]],
-[1,"Who looks after your IT and business systems?",["An outside person when needed","A regular IT vendor","A small in-house team","A dedicated IT team"]],
-[2,"How do your teams usually respond to new tools?",["They prefer familiar methods","They adopt them with support","They adopt them readily","They actively ask for better tools"]],
-[2,"How confident are your teams with digital tools?",["Getting started","Comfortable with the basics","Confident","Highly skilled"]],
-[2,"Do your teams already use any digital assistants or automation?",["Not yet","Some people use tools such as ChatGPT","One team uses automation or AI","Several teams, with clear results"]],
-[3,"How do you see AI and automation supporting your business goals over the next 2–3 years?",["Still exploring the idea","A possible support for growth","An important enabler for some goals","A key part of our strategy"]],
-[3,"How clearly have you identified where you want to improve efficiency?",["Still exploring","General areas in mind","A few specific areas","Specific areas with goals and owners"]],
-[3,"Is investment in digital improvement part of your plans?",["Not planned yet","Being considered for the next 12 months","Planned within the next 6 months","Planned and budgeted now"]],
-[3,"Who would champion this initiative in your organization?",["A team member","A manager","A department head","The Owner, MD or CEO"]]];
+[0, "How actively does senior leadership sponsor the use of technology to improve operational efficiency?", ["Not yet on the leadership agenda", "Discussed occasionally, with no named owner", "A senior leader sponsors selected initiatives", "A standing leadership priority with a named executive sponsor"]],
+[0, "How is investment in automation or digital improvement planned for the current financial year?", ["Not yet planned", "Funded case by case as needs arise", "Allocated within a departmental or IT budget", "A dedicated, approved budget for transformation"]],
+[0, "How precisely can your organization define the business outcomes it wants technology to improve?", ["We sense inefficiencies but have not yet defined them", "We know the problem areas in general terms", "Specific problems are identified and their impact is understood", "Specific problems with measurable targets (cycle time, cost, error rate)"]],
+[1, "What share of your teams' working time goes into repetitive, rule-based activities — data entry, copying between systems, checking and routine reporting — that could be redirected to higher-value work?", ["Less than 10%", "10 – 25%", "25 – 50%", "More than 50%"]],
+[1, "What monthly volume of transactions does your organization process — orders, invoices, service requests, applications or documents?", ["Fewer than 500", "500 – 5,000", "5,000 – 50,000", "More than 50,000"]],
+[1, "To what extent are your core processes standardized and documented?", ["Each team or person works in their own way", "Common practice, but mostly undocumented", "Standard steps, documented for key processes", "Documented, consistent and measured (SOPs and KPIs)"]],
+[1, "How frequently do delays, errors or rework affect your operations or customer experience?", ["Rarely", "Occasionally — a few times a month", "Frequently — every week", "Daily, across several processes"]],
+[2, "Where does your core business data primarily reside?", ["Largely on paper or in individual files", "In spreadsheets and email", "In business systems such as ERP, accounting or CRM", "In integrated systems with a single source of truth"]],
+[2, "How quickly can decision-makers access accurate, up-to-date operational information?", ["Only after manual compilation that takes several days", "Within a few days, with some manual effort", "Within a day, from system reports", "In real time, through dashboards"]],
+[2, "How well are your core business applications connected?", ["Processes are mainly manual or paper-based", "Standalone tools such as Excel, not connected", "Core systems in place, with limited integration", "Several systems integrated and sharing data"]],
+[2, "How is your technology environment managed and supported?", ["Ad-hoc external support when needed", "A retained IT vendor", "An in-house IT team", "An in-house IT team with a clear digital roadmap"]],
+[3, "How would you describe your workforce's confidence in adopting new digital tools?", ["Prefers familiar methods and needs strong support", "Comfortable with basic tools; adapts with training", "Confident and quick to adopt new tools", "Proactively seeks better tools and ways of working"]],
+[3, "What experience does your organization have with automation or AI?", ["None yet", "Individual use of tools such as ChatGPT", "One or more automation or AI initiatives within a team", "Several initiatives delivering measurable results"]],
+[4, "What is your preferred timeline for improving these processes?", ["Exploring — no timeline yet", "Within the next 12 months", "Within the next 6 months", "Within the next 3 months"]],
+[4, "Who would sponsor and lead this initiative within your organization?", ["A team member", "A manager", "A department head", "The Owner, MD, CEO or another C-level executive"]]];
 const PRI=["Serving customers faster","Releasing time from routine work","Improving accuracy and quality","Growing revenue","Better information for decisions"];
 const LV=[{min:50,g:"A",l:"AI-Ready",r:"50–60",m:"Your organization has strong foundations. An onsite assessment will identify the specific automation scopes that can release the most time and value, so you can move quickly.",n:"Book your onsite AI Readiness Assessment — priority scheduling",b:"Book my assessment"},
 {min:40,g:"B",l:"Strong Foundation",r:"40–49",m:"You have solid foundations and clear potential. An onsite assessment will map where automation and AI agents can release time and improve efficiency across your departments.",n:"Book your onsite AI Readiness Assessment",b:"Book my assessment"},
 {min:30,g:"C",l:"Building Momentum",r:"30–39",m:"You are building the foundations for automation. A short conversation will help identify the first steps — often digitalizing key workflows — that create quick, visible results.",n:"Book a 20-minute discovery call",b:"Book a discovery call"},
 {min:15,g:"D",l:"Getting Started",r:"15–29",m:"You are at the start of the journey, which is the best time to plan it well. We will share practical first steps to build a digital foundation that makes future automation easy.",n:"Receive our practical getting-started guide",b:"Send me the guide"}];
-const MSG={"Operations & Workload":["Your workflows are still taking shape. Mapping and standardizing the main processes is the first step towards efficiency gains.","There is meaningful routine work in your operations. Making key workflows more consistent will let automation release time sooner.","Your operations have the volume and consistency that make automation deliver quickly. Routine work is a clear candidate for time release."],
-"Data & Systems":["Much of your information is still handled manually. A digital foundation — online forms, a system of record, simple dashboards — will create quick wins and prepare for automation.","Core systems are in place, but some information still sits in spreadsheets or on paper. Digitalizing these flows will unlock more automation.","Your information is largely digital and accessible — a strong base for AI agents and automation."],
-"People & Ways of Working":["Your teams are at the start of their digital journey. Involving them early and showing how tools take routine work off their desks will build confidence.","Your teams are building digital confidence. Hands-on training and a named champion will help them get the most from new tools.","Your teams are comfortable with digital tools and open to new ways of working — they will adopt new assistants quickly."],
-"Vision & Priorities":["You are exploring what AI and automation can do. A short, structured assessment will show where the value is for your business.","Efficiency is on the agenda. Turning priorities into a few specific, measurable goals will focus the first steps.","Leadership sees AI and automation as part of the strategy, with clear priorities — the right conditions for fast progress."]};
+const MSG={"Leadership & Intent": ["Technology-led efficiency is not yet a leadership agenda item. A short executive session to define the outcomes and name a sponsor is the right first step.", "Leadership interest is clear. Naming an executive sponsor and turning priorities into measurable targets will accelerate results.", "Leadership sponsorship, funding intent and clearly defined outcomes are in place — the strongest predictor of successful adoption."], "Workload & Processes": ["Routine workload is modest or processes are still taking shape. Standardizing the key workflows will prepare them for automation.", "There is meaningful routine work and volume. Making core processes more consistent will let automation release time sooner.", "High volume, significant routine effort and well-defined processes — a clear, measurable scope for releasing time through automation."], "Data & Systems": ["Much of your information is still handled manually. A digital foundation — online forms, a system of record, simple dashboards — will create quick wins and prepare for automation.", "Core systems are in place, but some information still sits in spreadsheets or on paper. Digitalizing these flows will unlock more automation.", "Your information is largely digital and accessible — a strong base for AI agents and automation."], "People & Experience": ["Your teams are at the start of their digital journey. Involving them early and showing how tools take routine work off their desks will build confidence.", "Your teams are building digital confidence. Hands-on training and a named champion will help them get the most from new tools.", "Your teams are comfortable with digital tools and open to new ways of working — they will adopt new assistants quickly."], "Readiness to Act": ["There is no fixed timeline yet. A structured assessment will build the business case and identify the right moment to start.", "Intent to act is forming. Confirming a timeline and a senior lead will turn interest into progress.", "A near-term timeline and senior ownership are in place — the conditions for rapid, well-governed delivery."]};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const app=document.getElementById('app'),meters=document.getElementById('meters');
 let st={i:0,a:Array(15).fill(0),p:"",c:{}};
