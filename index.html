@@ -49,7 +49,7 @@ button.b,a.b{min-height:46px;padding:0 20px;border-radius:11px;border:0;font:700
 :focus-visible{outline:3px solid #2CB0FC;outline-offset:2px}
 .panel{color:#fff;display:flex;flex-direction:column;background:rgba(8,12,34,.62);border:1px solid rgba(140,170,255,.22);border-radius:18px;padding:clamp(20px,3vw,32px);backdrop-filter:blur(10px);box-shadow:0 30px 80px -30px rgba(0,43,220,.5)}
 .panel h2{font-size:17px;margin:0 0 6px;color:#fff;font-weight:700}.panel .sub{font-size:13px;color:#9AA6C1;margin:0 0 22px}
-#meters{display:flex;flex-direction:column;gap:22px;flex:1}.panel .tot{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid rgba(140,170,255,.22);padding-top:16px;margin-top:22px;font-weight:700}.panel .tot b{font-size:28px;color:var(--yel)}
+#meters{display:flex;flex-direction:column;gap:22px;flex:1}
 .meter{margin:0}.meter div{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
 .meter .t{height:10px;border-radius:9px;background:rgba(255,255,255,.14);margin-top:6px;overflow:hidden}.meter .t i{display:block;height:100%;background:var(--yel);border-radius:9px;transition:width .4s}
 .note{font-size:13px;color:#9AA6C1;margin:12px 0 0}
@@ -93,7 +93,6 @@ input,select{font:16px Manrope,sans-serif;min-height:46px;padding:0 12px;border-
         <h2>Your readiness</h2>
         <p class="sub">Building as you answer</p>
         <div id="meters"></div>
-        <div class="tot"><span>Total score</span><span><b id="tot">0</b> / 60</span></div>
         <p class="note">There are no wrong answers — every level has a clear next step.</p>
       </aside>
     </div>
@@ -146,7 +145,7 @@ try{const s=JSON.parse(sessionStorage.getItem('jl-aira')||'null');if(s&&Array.is
 const save=()=>{try{sessionStorage.setItem('jl-aira',JSON.stringify(st))}catch(e){}};
 const areaScore=k=>{const idx=Q.map((q,i)=>q[0]===k?i:-1).filter(i=>i>=0);const s=idx.reduce((t,i)=>t+st.a[i],0);return{s,mx:idx.length*4,pc:s/(idx.length*4)}};
 const band=pc=>pc>=.75?2:pc>=.5?1:0;
-function drawMeters(){document.getElementById('tot').textContent=st.a.reduce((t,x)=>t+x,0);meters.innerHTML=AREAS.map((n,k)=>{const x=areaScore(k);return `<div class="meter"><div><span>${n}</span><span>${x.s} / ${x.mx}</span></div><div class="t"><i style="width:${x.pc*100}%"></i></div></div>`}).join('')}
+function drawMeters(){meters.innerHTML=AREAS.map((n,k)=>{const x=areaScore(k);return `<div class="meter"><div><span>${n}</span></div><div class="t"><i style="width:${x.pc*100}%"></i></div></div>`}).join('')}
 function step(){
   drawMeters();save();document.querySelector('.hero').classList.toggle('tall',st.i===15);
   if(st.i<15){const q=Q[st.i];
