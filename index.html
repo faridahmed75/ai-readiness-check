@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Readiness Check</title>
+<title>AI Readiness Assessment: Technology &amp; Automation Pre-Screening</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -35,7 +35,10 @@ h1{font-size:clamp(30px,4.2vw,46px);line-height:1.06;margin:0 0 10px;text-wrap:b
 .prog{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:8px}
 .bar{height:6px;background:var(--soft);border-radius:9px;overflow:hidden;margin-bottom:22px}.bar b{display:block;height:100%;background:linear-gradient(90deg,var(--el),var(--blue));transition:width .3s}
 .area{font-size:13px;font-weight:700;color:var(--blue)}
-.br{margin:6px 0 2px;font-size:15px;color:var(--mut);font-style:italic}
+.kick{font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--yel);margin:0 0 8px}
+.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opt.ms span{border-radius:6px;font-size:14px;color:transparent}.opt.ms[aria-pressed=true] span{color:#fff}
+textarea{font:16px Manrope,sans-serif;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink);resize:vertical}
 .q{font-size:clamp(19px,2.2vw,23px);font-weight:700;line-height:1.3;margin:6px 0 18px}
 .opts{display:grid;gap:10px}
 .opt{display:flex;gap:12px;align-items:center;min-height:52px;padding:12px 16px;border:1.5px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
@@ -78,7 +81,7 @@ input,select{font:16px Manrope,sans-serif;min-height:46px;padding:0 12px;border-
 .how>div{border:1px solid var(--line);border-radius:14px;padding:20px;background:rgba(10,14,34,.6)}.how h3{margin:0 0 6px;font-size:17px;color:#fff}.how p{margin:0;color:var(--mut)}
 .small{font-size:13px;color:var(--mut)}
 @media(max-width:860px){.hero,.res{grid-template-columns:minmax(0,1fr)}.dial{max-width:220px;margin:0 auto}.how{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){form.f,.areas{grid-template-columns:minmax(0,1fr)}.scale{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){form.f,.areas,.opts.two{grid-template-columns:minmax(0,1fr)}.scale{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}header.top::before{transform:none}}
 </style>
 </head>
@@ -86,8 +89,9 @@ input,select{font:16px Manrope,sans-serif;min-height:46px;padding:0 12px;border-
 <header class="top">
   <div class="brand"><img src="logo.png" alt="JoulesLabs" width="150" height="31"></div>
   <div class="band wrap" style="padding-top:28px">
-    <h1 id="ttl">How ready is your business for AI and automation?</h1>
-    <p class="lead" id="sub">Answer 15 short questions — about 5 minutes — and get your AI Readiness score, your level, insights for five areas and a recommended next step.</p>
+    <p class="kick" id="kick">AI Readiness Assessment</p>
+    <h1 id="ttl">Technology &amp; Automation Pre-Screening</h1>
+    <p class="lead" id="sub">A short questionnaire on your technology landscape, operational challenges and readiness for digital improvement. Answer 18 questions, about 5–7 minutes, and get your readiness score, your level, insights for five areas and a recommended next step. Choose the options that best describe your organization; if unsure, choose “Not sure.”</p>
     <div class="hero">
       <div class="card" id="app" aria-live="polite"></div>
       <aside class="panel" id="side">
@@ -102,11 +106,11 @@ input,select{font:16px Manrope,sans-serif;min-height:46px;padding:0 12px;border-
 
 <section class="band wrap" style="border-top:0">
   <div class="how">
-    <div><h3>1. Answer 15 questions</h3><p>About leadership, processes, data and systems, people and readiness to act. Each answer scores 1 to 4.</p></div>
+    <div><h3>1. Answer 18 questions</h3><p>About your organization, technology, challenges and processes, digitalization and people, and timing. Fifteen of them score 1 to 4.</p></div>
     <div><h3>2. See your result</h3><p>Your score out of 60, your readiness level and practical insights for each area — instantly.</p></div>
     <div><h3>3. Take the next step</h3><p>We recommend the right next step, from a getting-started guide to an onsite AI Readiness Assessment.</p></div>
   </div>
-  <p class="small" style="margin-top:26px">Your answers are used only to prepare your result and to contact you about it. JoulesLabs does not share them with anyone else.</p>
+  <p class="small" style="margin-top:26px">This is an initial screening, not a detailed technical audit or a commitment to implement a solution. Your answers are used only to prepare your result and to contact you about it. JoulesLabs does not share them with anyone else. Please do not share confidential information.</p>
 </section>
 
 <script>
@@ -116,106 +120,148 @@ const SCRIPT_URL="https://script.google.com/macros/s/AKfycbyL811PTUM3-SsddH38FxD
 // Booking page opened by "Book my assessment" / "Book a discovery call" (grades A, B, C)
 const BOOKING_URL="https://calendar.google.com/calendar/u/0/r?pli=1";
 // =================================================================================
-const AREAS=["Leadership & Intent", "Workload & Processes", "Data & Systems", "People & Experience", "Readiness to Act"];
-const Q=[[0, "When your leadership team talks about improving how the business runs, where does technology usually sit in that conversation?", ["It rarely comes up yet", "It is raised from time to time, without a clear owner", "It is part of planning, led by a senior sponsor for selected initiatives", "It is a standing priority with a named executive sponsor"]],
-[0, "How does your organization usually fund improvements to the way work is done?", ["As needs arise, with no fixed plan", "Case by case, approved when a clear need is shown", "Within a departmental or IT budget set each year", "Through a planned transformation budget with approval criteria"]],
-[0, "Which statement best describes how clearly your organization has identified what it wants to improve?", ["We sense room to improve but have not pinned it down", "We know the general areas", "We have named specific areas and understand their impact", "We have specific areas with measurable targets, such as speed, cost or accuracy"]],
-[1, "Across your teams, how much of the working day goes into steady, repeatable activities such as entering, copying, checking and reporting information?", ["A small part (under 10%)", "A noticeable part (10–25%)", "A large part (25–50%)", "The majority (over 50%)"]],
-[1, "How would you describe the scale of activity your teams handle each month: orders, invoices, requests or documents? (An estimate is fine.)", ["Hundreds (up to about 500)", "Thousands (500–5,000)", "Tens of thousands (5,000–50,000)", "More than 50,000"]],
-[1, "How consistently is that work carried out across teams, locations or shifts?", ["Each team has its own way", "There is common practice, mostly unwritten", "Standard steps are documented for key processes", "Documented, consistent and tracked with performance measures"]],
-[1, "How often does that work run into delays, corrections or rework?", ["Rarely", "Occasionally, a few times a month", "Regularly, most weeks", "Daily, in several areas"]],
-[2, "Where does the information your teams work with mainly live today?", ["Mostly on paper or in personal files", "In spreadsheets and email", "In business systems such as accounting, ERP or CRM", "In connected systems that act as one source of truth"]],
-[2, "How quickly can decision-makers get a reliable, current view of operations?", ["After manual compilation that takes several days", "Within a few days, with some effort", "Within a day, from system reports", "Immediately, through live dashboards"]],
-[2, "How well do your main business applications work together?", ["Work is largely manual or paper-based", "Mostly separate tools, such as spreadsheets", "Core systems in place with limited links", "Several systems exchange information automatically"]],
-[2, "How is your technology environment looked after day to day?", ["Outside support when needed", "A regular IT vendor", "An in-house IT team", "An in-house team working to a digital roadmap"]],
-[3, "How would you describe your teams' appetite for new tools and ways of working?", ["They value familiar methods and need strong support", "They are comfortable with the basics and adapt with training", "They pick up new tools quickly", "They actively look for better tools and share what works"]],
-[3, "What experience have your teams had so far with automation or AI tools?", ["None yet", "Individuals use tools such as ChatGPT", "One or more teams use automation or AI", "Several teams use them, with results they can point to"]],
-[4, "When would your organization like to see improvement in these areas?", ["We are exploring, with no timeline", "Within the next 12 months", "Within the next 6 months", "Within the next 3 months"]],
-[4, "Who would be the natural sponsor of this work in your organization?", ["A team member", "A manager", "A department head", "The Owner, MD, CEO or another C-level executive"]]];
-// Chapter title (shown above every question in that chapter) and the one-line bridge shown before each question. Not scored.
-const CH={"0": "Chapter 1 — Your direction (Leadership & Intent)", "3": "Chapter 2 — Your daily operations (Workload & Processes)", "7": "Chapter 3 — Your information (Data & Systems)", "11": "Chapter 4 — Your people (People & Experience)", "13": "Chapter 5 — Your next move (Readiness to Act)"};
-const BR=["Every improvement starts with a direction. Let's begin with how your business thinks about it.", "Direction needs a way to move forward.", "Direction and funding work best when pointed at something specific.", "Now let's look at where that improvement would happen: the daily work.", "The value of improving that work grows with how much of it there is.", "Scale is easier to manage when everyone works the same way.", "Even good processes meet friction.", "Behind every process is information. Let's see how it flows.", "How easily information reaches decision-makers shapes how fast the business can respond.", "Information also has to move between tools.", "Systems need people who look after them.", "Technology only creates value through people. Let's talk about your teams.", "Experience builds confidence.", "Finally, timing and ownership.", "A good plan needs a champion."];
-const PRI=["Serving customers faster","Releasing time from routine work","Improving accuracy and quality","Growing revenue","Better information for decisions"];
-const LV=[{min:50,g:"A",l:"AI-Ready",r:"50–60",m:"Your organization has strong foundations. An onsite assessment will identify the specific automation scopes that can release the most time and value, so you can move quickly.",n:"Book your onsite AI Readiness Assessment — priority scheduling",b:"Book my assessment"},
-{min:40,g:"B",l:"Strong Foundation",r:"40–49",m:"You have solid foundations and clear potential. An onsite assessment will map where automation and AI agents can release time and improve efficiency across your departments.",n:"Book your onsite AI Readiness Assessment",b:"Book my assessment"},
-{min:30,g:"C",l:"Building Momentum",r:"30–39",m:"You are building the foundations for automation. A short conversation will help identify the first steps — often digitalizing key workflows — that create quick, visible results.",n:"Book a 20-minute discovery call",b:"Book a discovery call"},
-{min:15,g:"D",l:"Getting Started",r:"15–29",m:"You are at the start of the journey, which is the best time to plan it well. We will share practical first steps to build a digital foundation that makes future automation easy.",n:"Receive our practical getting-started guide",b:"Send me the guide"}];
-const MSG={"Leadership & Intent": ["Technology-led efficiency is not yet a leadership agenda item. A short executive session to define the outcomes and name a sponsor is the right first step.", "Leadership interest is clear. Naming an executive sponsor and turning priorities into measurable targets will accelerate results.", "Leadership sponsorship, funding intent and clearly defined outcomes are in place — the strongest predictor of successful adoption."], "Workload & Processes": ["Routine workload is modest or processes are still taking shape. Standardizing the key workflows will prepare them for automation.", "There is meaningful routine work and volume. Making core processes more consistent will let automation release time sooner.", "High volume, significant routine effort and well-defined processes — a clear, measurable scope for releasing time through automation."], "Data & Systems": ["Much of your information is still handled manually. A digital foundation — online forms, a system of record, simple dashboards — will create quick wins and prepare for automation.", "Core systems are in place, but some information still sits in spreadsheets or on paper. Digitalizing these flows will unlock more automation.", "Your information is largely digital and accessible — a strong base for AI agents and automation."], "People & Experience": ["Your teams are at the start of their digital journey. Involving them early and showing how tools take routine work off their desks will build confidence.", "Your teams are building digital confidence. Hands-on training and a named champion will help them get the most from new tools.", "Your teams are comfortable with digital tools and open to new ways of working — they will adopt new assistants quickly."], "Readiness to Act": ["There is no fixed timeline yet. A structured assessment will build the business case and identify the right moment to start.", "Intent to act is forming. Confirming a timeline and a senior lead will turn interest into progress.", "A near-term timeline and senior ownership are in place — the conditions for rapid, well-governed delivery."]};
+// ===== SCORING SPEC v2.5 — keep this block identical in index.html, Code.gs and the Excel tool =====
+// Q1, Q17 and Q18 are not scored. Q2–Q16 score 1–4 each: total 15–60.
+// Single choice: p = points for each option, in the order shown.
+// Multi-select (m:1): c = points by the number of options ticked (index = count). x = the exclusive
+// "None / Not sure" option (it counts as 0 ticked). max = the most options allowed (0 = no limit).
+const AREAS=["Organization Profile","Technology Landscape","Challenges & Processes","Digitalization & People","Timing & Commitment"];
+const SECTIONS=["Section 1: About Your Organization","Section 2: Current Technology Landscape","Section 3: Business Challenges & Process Bottlenecks","Section 4: Digitalization, Automation & People Readiness","Section 5: Timing & Commitment","Section 6: One Priority & Contact"];
+const Q=[
+{n:2,a:0,t:"Approximately how many people work in your organization?",o:["1–10","11–50","51–100","101–200","201–500","500+"],p:[1,1,2,3,4,4]},
+{n:3,a:0,t:"Which functions or departments are part of your organization? (Select all that apply)",o:["Operations","Sales & Marketing","Finance & Accounting","HR & Administration","Procurement / Supply Chain","Production / Manufacturing","Customer Service","IT / Technology","Other"],m:1,x:0,max:0,c:[0,1,1,2,2,3,3,4,4,4]},
+{n:4,a:1,t:"Which statement best describes your organization's current use of technology?",o:["Mostly manual; paper, calls, and spreadsheets","Basic digital tools; email, spreadsheets, cloud documents","Business software used by some departments","Multiple systems across departments, with limited integration","Integrated systems and automated workflows across key operations","Advanced, data-driven, and AI-enabled operations"],p:[1,2,2,3,4,4]},
+{n:5,a:1,t:"Which tools or systems does your organization currently use? (Select all that apply)",o:["Excel / Google Sheets","Accounting or payroll software","ERP / CRM","Inventory / POS / Operations software","HRM / Project Management tools","Cloud platforms / shared databases","Custom-built business software","AI tools (ChatGPT, Gemini, Copilot)","None / Not sure"],m:1,x:9,max:0,c:[1,1,2,2,3,3,4,4,4]},
+{n:6,a:1,t:"How well do your current systems and data work together?",o:["Well integrated; information flows between systems","Some systems are connected, but gaps remain","Most systems operate separately; manual transfer is common","Information is mainly stored in files, spreadsheets, or paper","Not sure"],p:[4,3,2,1,1]},
+{n:7,a:2,t:"Where do you experience the most significant operational challenges? (Select up to three)",o:["Repetitive manual work and data entry","Slow approvals or decision-making","Disconnected teams or systems","Reporting and access to reliable information","Customer service and response times","Sales, procurement, or inventory management","Errors, rework, or inconsistent processes","High operating costs or limited productivity","Scaling operations as the business grows","No major challenges / Not sure"],m:1,x:10,max:3,c:[1,2,3,4]},
+{n:8,a:2,t:"What is the main reason work gets delayed or becomes difficult?",o:["Too many manual steps or repeated tasks","Waiting for approvals or specific individuals","Information is difficult to find, share, or verify","Processes involve too many teams or handoffs","Existing software does not support the workflow","Roles and processes are not clearly defined","No recurring bottleneck / Not sure"],p:[4,2,3,3,3,1,1]},
+{n:9,a:2,t:"How standardized are your key business processes?",o:["Clearly documented and followed consistently","Some processes are documented; practices vary by team","Mostly dependent on individual employees' knowledge","Processes are informal and frequently change","Not sure"],p:[4,3,2,1,1]},
+{n:10,a:3,t:"How far would you like to digitalize or automate operations over the next 12–24 months?",o:["Improve a few specific tasks","Automate selected workflows or departments","Connect systems and digitize major business processes","Transform most operations into integrated, data-driven workflows","Exploring options; not yet decided"],p:[2,3,4,4,1]},
+{n:11,a:3,t:"Which areas would you most like to improve through technology? (Select up to three)",o:["Finance, invoices, and document processing","Sales, CRM, and marketing","Customer support","HR and employee administration","Inventory, procurement, and supply chain","Production and operations","Reporting, analytics, and management decisions","Internal approvals and workflow coordination","Not sure yet"],m:1,x:9,max:3,c:[1,2,3,4]},
+{n:12,a:3,t:"How would you describe employees' comfort with digital tools and new technology?",o:["Strong; most use business software confidently","Moderate; employees use common tools but need guidance","Mixed; capability varies by role or department","Limited; many need basic digital skills and training","Not sure"],p:[4,3,2,1,1]},
+{n:13,a:3,t:"How ready is your organization to support employees through technology adoption?",o:["Ready to provide time, training, and management support","Interested, but a structured training plan is needed","Some resistance or limited capacity is expected","Management support or employee availability is uncertain"],p:[4,3,2,1]},
+{n:14,a:4,t:"When would you ideally like to start improving or automating operations?",o:["Immediately / within 1 month","Within 1–3 months","Within 3–6 months","Within 6–12 months","Just exploring for now"],p:[4,4,3,2,1]},
+{n:15,a:4,t:"What level of time and investment could your organization realistically commit?",o:["A small amount of time; budget not yet defined","A few hours per week; budget depends on the business case","We can assign a project owner and allocate a pilot budget","Ready to allocate a team, time, and implementation budget","Not sure yet"],p:[1,2,3,4,1]},
+{n:16,a:4,t:"Who would sponsor or make the final decision on a technology initiative?",o:["Founder / Owner / CEO","Managing Director / Executive Management","Head of Operations / Department Head","CTO / IT Lead","Joint decision across leadership","Not yet identified"],p:[4,4,2,3,3,1]}];
+// Points for one answer: single choice = option number (1-based); multi-select = array of option numbers. Returns 0 if invalid.
+function pts(q,v){
+  if(!q.m){v=Number(v);return Number.isInteger(v)&&v>=1&&v<=q.o.length?q.p[v-1]:0}
+  if(!Array.isArray(v)||!v.length)return 0;
+  const s=v.map(Number);
+  if(s.some(k=>!Number.isInteger(k)||k<1||k>q.o.length)||new Set(s).size!==s.length)return 0;
+  if(q.x&&s.includes(q.x))return s.length===1?q.c[0]:0;
+  if(q.max&&s.length>q.max)return 0;
+  return q.c[Math.min(s.length,q.c.length-1)];
+}
+const LV=[{min:50,g:"A",l:"AI-Ready",r:"50–60"},{min:40,g:"B",l:"Strong Foundation",r:"40–49"},{min:30,g:"C",l:"Building Momentum",r:"30–39"},{min:15,g:"D",l:"Getting Started",r:"15–29"}];
+const band=pc=>pc>=.75?2:pc>=.5?1:0; // 0 Early (<50%), 1 Developing (50–74%), 2 Strong (75%+)
+function scoreAll(ans){
+  const s=Q.map((q,i)=>pts(q,ans[i]));
+  const total=s.reduce((t,x)=>t+x,0);
+  const ar=AREAS.map((n,k)=>{const idx=Q.map((q,i)=>q.a===k?i:-1).filter(i=>i>=0);const sc=idx.reduce((t,i)=>t+s[i],0),mx=idx.length*4;return{n,s:sc,mx,pc:sc/mx,b:band(sc/mx)}});
+  return{s,total,complete:s.every(x=>x>0),L:LV.find(l=>total>=l.min)||LV[3],ar};
+}
+// ===== END SCORING SPEC =====
+const MSG={"Organization Profile":["Your organization is compact, with a focused set of functions. Targeted digital tools for your core workflows will create quick, visible results.","Your organization has the scale and range of functions where automation begins to release meaningful time. Starting with one or two departments will show value quickly.","Your size and range of functions create wide scope for automation across departments, with value growing as solutions scale."],
+"Technology Landscape":["Much of your work still runs on manual steps, files or paper. A digital foundation (online forms, a system of record, simple dashboards) will create quick wins and prepare for automation.","Core tools are in place, but systems are not yet fully connected. Linking them and digitalizing the remaining manual flows will unlock more automation.","Your systems are largely digital and connected, a strong base for AI agents and automated workflows."],
+"Challenges & Processes":["Process challenges are not yet clearly defined, or practices are still informal. Mapping and standardizing key workflows is the right first step before automation.","There are clear opportunities to release time from routine work. Making core processes more consistent will let automation deliver results sooner.","Your challenges are clearly identified and your processes are well defined, giving a clear, measurable scope for releasing time through automation."],
+"Digitalization & People":["Your digital ambitions and team readiness are still taking shape. Involving teams early and showing how tools take routine work off their desks will build confidence.","Your ambition is clear and your teams are building digital confidence. Hands-on training and a named champion will help them get the most from new tools.","A clear digital ambition and teams that are comfortable with technology: the conditions for fast, well-supported adoption."],
+"Timing & Commitment":["There is no fixed timeline or commitment yet. A structured assessment will build the business case and identify the right moment to start.","Intent to act is forming. Confirming a timeline, a project owner and a pilot budget will turn interest into progress.","A near-term timeline, committed resources and senior sponsorship are in place: the conditions for rapid, well-governed delivery."]};
+const LT=[{m:"Your organization has strong foundations. An onsite assessment will identify the specific automation scopes that can release the most time and value, so you can move quickly.",n:"Book your onsite AI Readiness Assessment — priority scheduling",b:"Book my assessment"},
+{m:"You have solid foundations and clear potential. An onsite assessment will map where automation and AI agents can release time and improve efficiency across your departments.",n:"Book your onsite AI Readiness Assessment",b:"Book my assessment"},
+{m:"You are building the foundations for automation. A short conversation will help identify the first steps — often digitalizing key workflows — that create quick, visible results.",n:"Book a 20-minute discovery call",b:"Book a discovery call"},
+{m:"You are at the start of the journey, which is the best time to plan it well. We will share practical first steps to build a digital foundation that makes future automation easy.",n:"Receive our practical getting-started guide",b:"Send me the guide"}];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const app=document.getElementById('app'),meters=document.getElementById('meters');
-let st={i:0,a:Array(15).fill(0),p:"",c:{}};
-try{const s=JSON.parse(sessionStorage.getItem('jl-aira')||'null');if(s&&Array.isArray(s.a))st=s}catch(e){}
+const N=Q.length,FORM=N+1,RES=N+2; // screen 0 = Q1, screens 1..15 = Q2..Q16, 16 = Q17 + Q18, 17 = result
+let st={v:'2.5',i:0,a:Array(N).fill(null),c:{}};
+try{const s=JSON.parse(sessionStorage.getItem('jl-aira')||'null');if(s&&s.v==='2.5'&&Array.isArray(s.a))st=s}catch(e){}
 const save=()=>{try{sessionStorage.setItem('jl-aira',JSON.stringify(st))}catch(e){}};
-const areaScore=k=>{const idx=Q.map((q,i)=>q[0]===k?i:-1).filter(i=>i>=0);const s=idx.reduce((t,i)=>t+st.a[i],0);return{s,mx:idx.length*4,pc:s/(idx.length*4)}};
-const band=pc=>pc>=.75?2:pc>=.5?1:0;
-function drawMeters(){meters.innerHTML=AREAS.map((n,k)=>{const x=areaScore(k);return `<div class="meter"><div><span>${n}</span></div><div class="t"><i style="width:${x.pc*100}%"></i></div></div>`}).join('')}
+const sel=(q,v)=>q.m?(Array.isArray(v)?v:[]):(v?[v]:[]);
+function drawMeters(){const r=scoreAll(st.a);meters.innerHTML=r.ar.map(x=>`<div class="meter"><div><span>${x.n}</span></div><div class="t"><i style="width:${x.pc*100}%"></i></div></div>`).join('')}
+function head(n){return `<div class="prog"><span>Question ${n} of 18</span><span>${Math.round((n-1)/18*100)}% complete</span></div><div class="bar"><b style="width:${(n-1)/18*100}%"></b></div>`}
 function step(){
-  drawMeters();save();document.querySelector('.hero').classList.toggle('tall',st.i===15);
-  if(st.i<15){const q=Q[st.i];
-    app.innerHTML=`<div class="prog"><span>Question ${st.i+1} of 15</span><span>${Math.round(st.i/15*100)}% complete</span></div><div class="bar"><b style="width:${st.i/15*100}%"></b></div>
-    <div class="area">${CH[Object.keys(CH).filter(k=>k<=st.i).pop()]}</div><p class="br">${BR[st.i]}</p><div class="q" id="qt">${q[1]}</div>
-    <div class="opts" role="group" aria-labelledby="qt">${q[2].map((o,k)=>`<button class="opt" data-v="${k+1}" aria-pressed="${st.a[st.i]===k+1}"><span>${k+1}</span>${o}</button>`).join('')}</div>
-    <div class="nav"><button class="b sec" id="back" ${st.i?'':'hidden'}>Back</button><button class="b pri" id="next" ${st.a[st.i]?'':'disabled'}>${st.i===14?'Continue':'Next'}</button></div>`;
-    app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{st.a[st.i]=+b.dataset.v;st.i++;step()});
-    document.getElementById('next').onclick=()=>{st.i++;step()};
-    document.getElementById('back').onclick=()=>{st.i--;step()};
+  drawMeters();save();document.querySelector('.hero').classList.toggle('tall',st.i>=FORM);
+  const f=id=>document.getElementById(id);
+  if(st.i===0){
+    app.innerHTML=`${head(1)}<div class="area">${SECTIONS[0]}</div><div class="q" id="qt">1. What is your company name and what does your business primarily do?</div>
+    <form class="f" id="fm" novalidate><label class="full">Company name<input id="co" required autocomplete="organization"></label>
+    <label class="full">What your business primarily does<textarea id="bd" rows="3" maxlength="500"></textarea></label>
+    <p class="small full" style="margin:0">Please do not share confidential information.</p><div class="err full" id="er"></div>
+    <div class="nav full" style="margin-top:0"><span></span><button class="b pri">Next</button></div></form>`;
+    for(const k of['co','bd'])if(st.c[k])f(k).value=st.c[k];
+    f('fm').onsubmit=e=>{e.preventDefault();st.c.co=f('co').value.trim();st.c.bd=f('bd').value.trim();
+      if(!st.c.co||!st.c.bd){f('er').textContent='Please enter your company name and what your business does.';return}st.i=1;step()};
     return}
-  if(st.i===15){
-    app.innerHTML=`<div class="prog"><span>Almost done</span><span>100% answered</span></div><div class="bar"><b style="width:100%"></b></div>
-    <div class="q">What matters most to your business right now?</div>
-    <div class="opts">${PRI.map(o=>`<button class="opt" data-v="${esc(o)}" aria-pressed="${st.p===o}"><span>✓</span>${o}</button>`).join('')}</div>
-    <div class="q" style="font-size:18px;margin-top:24px">Where should we send your result?</div>
+  if(st.i<=N){const qi=st.i-1,q=Q[qi],cur=sel(q,st.a[qi]),first=qi===0||Q[qi-1].a!==q.a;
+    app.innerHTML=`${head(q.n)}<div class="area">${SECTIONS[q.a]}</div><div class="q" id="qt">${q.n}. ${q.t}</div>
+    <div class="opts${q.o.length>6?' two':''}" role="group" aria-labelledby="qt">${q.o.map((o,k)=>`<button class="opt${q.m?' ms':''}" data-v="${k+1}" aria-pressed="${cur.includes(k+1)}"><span>${q.m?'✓':k+1}</span>${o}</button>`).join('')}</div>
+    ${q.m?`<p class="small" id="hint" style="margin:10px 0 0">${q.max?`Select up to ${q.max===3?'three':q.max}.`:'Select all that apply.'}</p>`:''}
+    <div class="nav"><button class="b sec" id="back">Back</button><button class="b pri" id="next" ${pts(q,st.a[qi])?'':'disabled'}>${qi===N-1?'Continue':'Next'}</button></div>`;
+    app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const v=+b.dataset.v;
+      if(!q.m){st.a[qi]=v;st.i++;step();return}
+      let s=sel(q,st.a[qi]).slice();
+      if(s.includes(v))s=s.filter(k=>k!==v);else if(v===q.x)s=[v];else{s=s.filter(k=>k!==q.x);if(q.max&&s.length>=q.max){f('hint').textContent=`You can select up to three. Untick one to choose another.`;return}s.push(v)}
+      st.a[qi]=s.sort((x,y)=>x-y);app.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',s.includes(+x.dataset.v)));
+      f('next').disabled=!pts(q,st.a[qi]);drawMeters();save()});
+    f('next').onclick=()=>{st.i++;step()};f('back').onclick=()=>{st.i--;step()};
+    return}
+  if(st.i===FORM){
+    app.innerHTML=`${head(17)}<div class="area">${SECTIONS[5]}</div>
+    <div class="q" id="qt">17. If you could solve or improve one operational problem first, what would it be?</div>
+    <label>A brief description is enough. Please do not include confidential information.<textarea id="pr" rows="3" maxlength="500"></textarea></label>
+    <div class="q" style="font-size:18px;margin-top:24px">18. Contact details</div>
     <form class="f" id="fm" novalidate>
-      <label>Full name<input id="nm" required autocomplete="name"></label>
+      <label>Name<input id="nm" required autocomplete="name"></label>
       <label>Designation<input id="ds" autocomplete="organization-title"></label>
-      <label>Company<input id="co" required autocomplete="organization"></label>
-      <label>Work email<input id="em" type="email" required autocomplete="email"></label>
-      <label>Phone<input id="ph" type="tel" autocomplete="tel"></label>
-      <label>Number of employees<select id="sz"><option value="">Select</option><option>Under 100</option><option>100 – 499</option><option>500 – 999</option><option>1,000 or more</option></select></label>
-      <input id="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+      <label>Business email<input id="em" type="email" required autocomplete="email"></label>
+      <label>Phone number<input id="ph" type="tel" autocomplete="tel"></label>
+      <label class="full">Company website (optional)<input id="ws" type="url" autocomplete="url" placeholder="www.example.com"></label>
+      <input id="hp" name="fax_number" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
       <label class="chk full"><input type="checkbox" id="ok">I agree that JoulesLabs may use my answers to prepare my result and contact me about it.</label>
       <div class="err full" id="er"></div>
       <div class="nav full" style="margin-top:0"><button type="button" class="b sec" id="back">Back</button><button class="b pri">See my result</button></div>
     </form>`;
-    const f=id=>document.getElementById(id);
-    for(const k of['nm','ds','co','em','ph','sz'])if(st.c[k])f(k).value=st.c[k];
-    app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{st.p=b.dataset.v;app.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===b));save()});
-    f('back').onclick=()=>{st.i=14;step()};
-    f('fm').onsubmit=e=>{e.preventDefault();for(const k of['nm','ds','co','em','ph','sz'])st.c[k]=f(k).value.trim();
-      const bad=!st.c.nm?'Please enter your name.':!st.c.co?'Please enter your company.':!/^\S+@\S+\.\S+$/.test(st.c.em)?'Please enter a valid work email.':!f('ok').checked?'Please confirm your consent to continue.':'';
-      f('er').textContent=bad;if(!bad){st.hp=f('hp').value;st.sent=false;st.i=16;step();window.scrollTo({top:0,behavior:'smooth'})}};
+    for(const k of['pr','nm','ds','em','ph','ws'])if(st.c[k])f(k).value=st.c[k];
+    f('back').onclick=()=>{for(const k of['pr','nm','ds','em','ph','ws'])st.c[k]=f(k).value.trim();st.i=N;step()};
+    f('fm').onsubmit=e=>{e.preventDefault();for(const k of['pr','nm','ds','em','ph','ws'])st.c[k]=f(k).value.trim();
+      const bad=!st.c.pr?'Please describe one problem you would like to solve first.':!st.c.nm?'Please enter your name.':!/^\S+@\S+\.\S+$/.test(st.c.em)?'Please enter a valid business email.':!st.c.ph?'Please enter your phone number.':!f('ok').checked?'Please confirm your consent to continue.':'';
+      f('er').textContent=bad;if(!bad){st.hp=f('hp').value;st.sent=false;st.i=RES;step();window.scrollTo({top:0,behavior:'smooth'})}};
     return}
   result()}
-function send(tot,L){
+function send(r){
   const m=document.getElementById('msg');
   if(!SCRIPT_URL){m.textContent='Preview mode: no sheet is connected, so this result was not saved or emailed.';return}
   if(st.sent){m.textContent=`Your result has been sent to ${st.c.em}.`;return}
   m.textContent='Sending your result by email…';
-  const body={name:st.c.nm,designation:st.c.ds,company:st.c.co,email:st.c.em,phone:st.c.ph,employees:st.c.sz,priority:st.p,answers:st.a,consent:true,website:st.hp||'',page:location.href,score:tot,level:L.l};
+  const body={version:'2.5',company:st.c.co,business:st.c.bd,answers:st.a,priority:st.c.pr,name:st.c.nm,designation:st.c.ds,email:st.c.em,phone:st.c.ph,companyWebsite:st.c.ws,consent:true,fax_number:st.hp||'',page:location.href,score:r.total,level:r.L.l};
   fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})
    .then(()=>{st.sent=true;save();m.textContent=`Your result has been sent to ${st.c.em}. Please check your inbox (and spam folder).`})
    .catch(()=>{m.textContent='We could not send your result just now. Please try again later or write to hello@jouleslabs.com.'});
 }
 function result(){
-  const tot=st.a.reduce((t,x)=>t+x,0),L=LV.find(l=>tot>=l.min),ar=AREAS.map((n,k)=>({n,...areaScore(k)}));
+  const r=scoreAll(st.a);if(!r.complete){st.i=1+r.s.findIndex(x=>!x);step();return}
+  const tot=r.total,L=r.L,T=LT[LV.indexOf(L)],ar=r.ar;
   const best=ar.reduce((a,b)=>b.pc>a.pc?b:a),foc=ar.reduce((a,b)=>b.pc<a.pc?b:a);
   const R=88,C=2*Math.PI*R,frac=(tot-15)/45;
-  document.getElementById('ttl').textContent='Your AI Readiness result';
+  document.getElementById('kick').textContent='AI Readiness Assessment';
+  document.getElementById('ttl').textContent='Your readiness result';
   document.getElementById('sub').textContent=`Prepared for ${st.c.nm}${st.c.ds?', '+st.c.ds:''} — ${st.c.co}`;
   document.getElementById('side').hidden=true;document.querySelector('.hero').style.gridTemplateColumns='minmax(0,1fr)';
   app.innerHTML=`<div class="res"><div class="dial"><svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2CB0FC"/><stop offset="1" stop-color="#0054B8"/></linearGradient></defs><circle cx="100" cy="100" r="${R}" fill="none" stroke="var(--soft)" stroke-width="16"/><circle cx="100" cy="100" r="${R}" fill="none" stroke="url(#gd)" stroke-width="16" stroke-linecap="round" stroke-dasharray="${C*frac} ${C}" transform="rotate(-90 100 100)"/></svg><div class="n"><b>${tot}</b><small>out of 60</small></div></div>
-  <div><div class="area">Your level</div><div class="lvl">${L.l}</div><p style="margin:0">${L.m}</p>
+  <div><div class="area">Your level</div><div class="lvl">${L.l}</div><p style="margin:0">${T.m}</p>
   <div class="scale">${LV.slice().reverse().map(l=>`<div class="${l===L?'on':''}">${l.l}<small>${l.r}</small></div>`).join('')}</div></div></div>
-  <div class="areas">${ar.map(a=>{const b=band(a.pc),t=["Early","Developing","Strong"][b];return `<div class="ac"><h3>${a.n}<span class="tag ${t}">${t}</span></h3><div class="t"><i style="width:${a.pc*100}%"></i></div><p><b style="color:var(--ink)">${a.s} / ${a.mx}</b> — ${MSG[a.n][b]}</p></div>`}).join('')}</div>
-  <p style="margin:18px 0 0"><b>Strongest area:</b> ${best.n} &nbsp;·&nbsp; <b>Area to focus on:</b> ${foc.n}${st.p?` &nbsp;·&nbsp; <b>Your priority:</b> ${esc(st.p)}`:''}</p>
-  <div class="cta"><div><div class="area">Recommended next step</div><strong>${L.n}</strong></div><div style="display:flex;gap:10px;flex-wrap:wrap">${L.g!=="D"&&BOOKING_URL?`<a class="b pri go" id="go" href="${BOOKING_URL}" target="_blank" rel="noopener">${L.b}</a>`:`<button class="b pri go" id="go">${L.b}</button>`}<button class="b sec" id="cp">Copy my result</button></div></div>
+  <div class="areas">${ar.map(a=>{const t=["Early","Developing","Strong"][a.b];return `<div class="ac"><h3>${a.n}<span class="tag ${t}">${t}</span></h3><div class="t"><i style="width:${a.pc*100}%"></i></div><p><b style="color:var(--ink)">${a.s} / ${a.mx}</b> — ${MSG[a.n][a.b]}</p></div>`}).join('')}</div>
+  <p style="margin:18px 0 0"><b>Strongest area:</b> ${best.n} &nbsp;·&nbsp; <b>Area to focus on:</b> ${foc.n}</p>
+  ${st.c.pr?`<p style="margin:8px 0 0"><b>Your first priority:</b> ${esc(st.c.pr)}</p>`:''}
+  <div class="cta"><div><div class="area">Recommended next step</div><strong>${T.n}</strong></div><div style="display:flex;gap:10px;flex-wrap:wrap">${L.g!=="D"&&BOOKING_URL?`<a class="b pri go" id="go" href="${BOOKING_URL}" target="_blank" rel="noopener">${T.b}</a>`:`<button class="b pri go" id="go">${T.b}</button>`}<button class="b sec" id="cp">Copy my result</button></div></div>
   <p class="small" id="msg" style="margin:12px 0 0"></p>`;
-  send(tot,L);
+  send(r);
   document.getElementById('go').onclick=()=>{document.getElementById('msg').textContent=L.g==="D"?'Thank you — we will email you our getting-started guide shortly. You can also write to hello@jouleslabs.com.':'Pick a time that suits you in the booking page that has opened. You can also write to hello@jouleslabs.com.'};
-  document.getElementById('cp').onclick=async()=>{const txt=`AI Readiness result — ${st.c.co}\nScore: ${tot}/60 (${L.l})\n${ar.map(a=>`${a.n}: ${a.s}/${a.mx}`).join('\n')}\nNext step: ${L.n}`;
+  document.getElementById('cp').onclick=async()=>{const txt=`AI Readiness result — ${st.c.co}\nScore: ${tot}/60 (${L.l})\n${ar.map(a=>`${a.n}: ${a.s}/${a.mx}`).join('\n')}\nNext step: ${T.n}`;
     try{await navigator.clipboard.writeText(txt);document.getElementById('msg').textContent='Result copied.'}catch(e){document.getElementById('msg').textContent='Copy is not available here.'}};
 }
-if(st.i>=16&&!st.c.em)st.i=15;
+if(st.i>=RES&&!st.c.em)st.i=FORM;
 const hd=document.querySelector('header.top');
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)hd.addEventListener('pointermove',e=>{const r=hd.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
   hd.style.setProperty('--mx',x*100+'%');hd.style.setProperty('--my',y*100+'%');hd.style.setProperty('--px',(x-.5).toFixed(3));hd.style.setProperty('--py',(y-.5).toFixed(3))});
