@@ -9,8 +9,8 @@
 <style>
 /* matches jouleslabs.com/services/readiness: midnight #010109, electric-blue glow and wave lines, yellow calls to action
    VOICE: confident, warm, business — a consultancy's own diagnostic, not a quiz
-   IDEA: an instrument panel that fills in as you answer — four area meters
-   PICTURE: the live question card beside four readiness meters; result = large score dial
+   IDEA: a calm progress panel that ticks off each section as you answer
+   PICTURE: the live question card beside a 'Your progress' panel; after submitting, a thank-you card (no result on the site, v2.6 per PRD JL-AIRA-PRD01)
    COLOUR and TYPE: JoulesLabs blue field, yellow accent, ink text; Manrope
    LAYOUT: blue band with the working tool on top, explanation and privacy below */
 :root{color-scheme:dark;
@@ -53,35 +53,28 @@ button.b,a.b{min-height:46px;padding:0 20px;border-radius:11px;border:0;font:700
 :focus-visible{outline:3px solid #2CB0FC;outline-offset:2px}
 .panel{color:#fff;display:flex;flex-direction:column;background:rgba(8,12,34,.62);border:1px solid rgba(140,170,255,.22);border-radius:18px;padding:clamp(20px,3vw,32px);backdrop-filter:blur(10px);box-shadow:0 30px 80px -30px rgba(0,43,220,.5)}
 .panel h2{font-size:17px;margin:0 0 6px;color:#fff;font-weight:700}.panel .sub{font-size:13px;color:#9AA6C1;margin:0 0 22px}
-#meters{display:flex;flex-direction:column;gap:22px;flex:1}
-.meter{margin:0}.meter div{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
-.meter .t{height:10px;border-radius:9px;background:rgba(255,255,255,.14);margin-top:6px;overflow:hidden}.meter .t i{display:block;height:100%;background:var(--yel);border-radius:9px;transition:width .4s}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;flex:1}
+.steps li{display:flex;gap:12px;align-items:center;font-size:15px;font-weight:600;color:#C7D3EE}
+.steps li i{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid rgba(140,170,255,.35);display:grid;place-items:center;font-style:normal;font-size:14px;color:transparent}
+.steps li.cur{color:#fff}.steps li.cur i{border-color:#2CB0FC}
+.steps li.done{color:#fff}.steps li.done i{background:#2CB0FC;border-color:#2CB0FC;color:#010109}
 .note{font-size:13px;color:#9AA6C1;margin:12px 0 0}
 form.f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
 label{font-size:14px;font-weight:600;display:grid;gap:6px}
 input,select{font:16px Manrope,sans-serif;min-height:46px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
 .full{grid-column:1/-1}.chk{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:14px}.chk input{min-height:20px;width:20px;margin-top:2px}
 .err{color:#c62828;font-size:13px;min-height:18px}
-.res{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:28px;align-items:center}
-.dial{position:relative;aspect-ratio:1}.dial svg{width:100%;height:100%}
-.dial .n{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.dial .n b{font-size:clamp(44px,6vw,60px);line-height:1}.dial .n small{color:var(--mut)}
-.lvl{font-size:clamp(28px,3.4vw,40px);font-weight:800;line-height:1.05;margin:4px 0 10px}
-.scale{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:18px 0}
-.scale div{background:var(--soft);border-radius:8px;padding:8px;text-align:center;font-size:13px;font-weight:700}.scale div small{display:block;font-weight:500;color:var(--mut)}
-.scale .on{background:var(--yel);color:#191B22}.scale .on small{color:#4a3c00}
-.areas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}
-.ac{border:1.5px solid var(--line);border-radius:14px;padding:16px}.ac:last-child:nth-child(odd){grid-column:1/-1}
-.ac h3{margin:0;font-size:16px;display:flex;justify-content:space-between;gap:8px}
-.tag{font-size:12px;padding:2px 10px;border-radius:20px;background:var(--soft);white-space:nowrap}.tag.Strong{background:#d9f2dd;color:#14532d}.tag.Developing{background:#fff2cc;color:#5c4400}.tag.Early{background:#e0f2fe;color:#075985}
-.ac .t{height:8px;border-radius:9px;background:var(--soft);margin:10px 0}.ac .t i{display:block;height:100%;background:var(--blue);border-radius:9px}
-.ac p{margin:0;font-size:14px;color:var(--mut)}
-.cta{margin-top:22px;background:var(--soft);border-radius:14px;padding:18px 20px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.cta strong{font-size:17px}
+.ty{text-align:center;max-width:620px;margin:0 auto;padding:12px 0}
+.ty .ic{width:72px;height:72px;border-radius:50%;background:#0054B8;color:#fff;display:grid;place-items:center;margin:0 auto 18px}
+.ty h2{font-size:clamp(24px,3vw,30px);margin:0 0 12px;font-weight:800}
+.ty p{margin:0 0 12px}.ty .acts{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:22px}
+.ty a.lnk{color:#0054B8;font-weight:700;text-decoration:none}.ty a.lnk:hover{text-decoration:underline}
+.retry{background:#fdecea;color:#8a1c1c;border-radius:12px;padding:14px 16px;margin-top:16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:14px}
 .how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
 .how>div{border:1px solid var(--line);border-radius:14px;padding:20px;background:rgba(10,14,34,.6)}.how h3{margin:0 0 6px;font-size:17px;color:#fff}.how p{margin:0;color:var(--mut)}
 .small{font-size:13px;color:var(--mut)}
-@media(max-width:860px){.hero,.res{grid-template-columns:minmax(0,1fr)}.dial{max-width:220px;margin:0 auto}.how{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){form.f,.areas,.opts.two{grid-template-columns:minmax(0,1fr)}.scale{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.how{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){form.f,.opts.two{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}header.top::before{transform:none}}
 </style>
 </head>
@@ -91,14 +84,14 @@ input,select{font:16px Manrope,sans-serif;min-height:46px;padding:0 12px;border-
   <div class="band wrap" style="padding-top:28px">
     <p class="kick" id="kick">AI Readiness Assessment</p>
     <h1 id="ttl">Technology &amp; Automation Pre-Screening</h1>
-    <p class="lead" id="sub">A short questionnaire on your technology landscape, operational challenges and readiness for digital improvement. Answer 18 questions, about 5–7 minutes, and get your readiness score, your level, insights for five areas and a recommended next step. Choose the options that best describe your organization; if unsure, choose “Not sure.”</p>
+    <p class="lead" id="sub">A short questionnaire on your technology landscape, operational challenges and readiness for digital improvement. Answer 18 questions in about 5–7 minutes and receive your AI Readiness Report by email, with your readiness score, your level, insights for five areas and a recommended next step. Choose the options that best describe your organization; if unsure, choose “Not sure.”</p>
     <div class="hero">
       <div class="card" id="app" aria-live="polite"></div>
       <aside class="panel" id="side">
-        <h2>Your readiness</h2>
-        <p class="sub">Building as you answer</p>
-        <div id="meters"></div>
-        <p class="note">There are no wrong answers — every level has a clear next step.</p>
+        <h2>Your progress</h2>
+        <p class="sub">Five short sections</p>
+        <ul class="steps" id="steps"></ul>
+        <p class="note">There are no wrong answers. Every level has a clear next step.</p>
       </aside>
     </div>
   </div>
@@ -106,19 +99,20 @@ input,select{font:16px Manrope,sans-serif;min-height:46px;padding:0 12px;border-
 
 <section class="band wrap" style="border-top:0">
   <div class="how">
-    <div><h3>1. Answer 18 questions</h3><p>About your organization, technology, challenges and processes, digitalization and people, and timing. Fifteen of them score 1 to 4.</p></div>
-    <div><h3>2. See your result</h3><p>Your score out of 60, your readiness level and practical insights for each area — instantly.</p></div>
-    <div><h3>3. Take the next step</h3><p>We recommend the right next step, from a getting-started guide to an onsite AI Readiness Assessment.</p></div>
+    <div><h3>1. Answer 18 questions</h3><p>About your organization, technology, challenges and processes, digitalization and people, and timing.</p></div>
+    <div><h3>2. Receive your report</h3><p>Your score out of 60, your readiness level and practical insights for each area, sent to your email.</p></div>
+    <div><h3>3. Take the next step</h3><p>Book an onsite AI Readiness Assessment with the JoulesLabs team.</p></div>
   </div>
-  <p class="small" style="margin-top:26px">This is an initial screening, not a detailed technical audit or a commitment to implement a solution. Your answers are used only to prepare your result and to contact you about it. JoulesLabs does not share them with anyone else. Please do not share confidential information.</p>
+  <p class="small" style="margin-top:26px">This is an initial screening, not a detailed technical audit or a commitment to implement a solution. Your answers are used only to prepare your report and to contact you about it. JoulesLabs does not share them with anyone else. Please do not share confidential information.</p>
 </section>
 
 <script>
 {
 // ===== Paste your Google Apps Script web app URL here (Step 4 of the guide) =====
 const SCRIPT_URL="https://script.google.com/macros/s/AKfycbyL811PTUM3-SsddH38FxDrC6trTozOEwkPM_ihPH1lnY2QM7ShNnEyOI-GSSUbfRv-Gg/exec";
-// Booking page opened by "Book my assessment" / "Book a discovery call" (grades A, B, C)
-const BOOKING_URL="https://calendar.google.com/calendar/u/0/r?pli=1";
+// Timetics booking page for the "Onsite AI Readiness Assessment" meeting type (thank-you screen button).
+// SAMPLE LINK: replace with the real JoulesLabs Timetics onsite booking URL before going live.
+const BOOKING_URL="https://timetics.ai/jouleslabs/onsite-ai-readiness-assessment";
 // =================================================================================
 // ===== SCORING SPEC v2.5 — keep this block identical in index.html, Code.gs and the Excel tool =====
 // Q1, Q17 and Q18 are not scored. Q2–Q16 score 1–4 each: total 15–60.
@@ -162,26 +156,22 @@ function scoreAll(ans){
   return{s,total,complete:s.every(x=>x>0),L:LV.find(l=>total>=l.min)||LV[3],ar};
 }
 // ===== END SCORING SPEC =====
-const MSG={"Organization Profile":["Your organization is compact, with a focused set of functions. Targeted digital tools for your core workflows will create quick, visible results.","Your organization has the scale and range of functions where automation begins to release meaningful time. Starting with one or two departments will show value quickly.","Your size and range of functions create wide scope for automation across departments, with value growing as solutions scale."],
-"Technology Landscape":["Much of your work still runs on manual steps, files or paper. A digital foundation (online forms, a system of record, simple dashboards) will create quick wins and prepare for automation.","Core tools are in place, but systems are not yet fully connected. Linking them and digitalizing the remaining manual flows will unlock more automation.","Your systems are largely digital and connected, a strong base for AI agents and automated workflows."],
-"Challenges & Processes":["Process challenges are not yet clearly defined, or practices are still informal. Mapping and standardizing key workflows is the right first step before automation.","There are clear opportunities to release time from routine work. Making core processes more consistent will let automation deliver results sooner.","Your challenges are clearly identified and your processes are well defined, giving a clear, measurable scope for releasing time through automation."],
-"Digitalization & People":["Your digital ambitions and team readiness are still taking shape. Involving teams early and showing how tools take routine work off their desks will build confidence.","Your ambition is clear and your teams are building digital confidence. Hands-on training and a named champion will help them get the most from new tools.","A clear digital ambition and teams that are comfortable with technology: the conditions for fast, well-supported adoption."],
-"Timing & Commitment":["There is no fixed timeline or commitment yet. A structured assessment will build the business case and identify the right moment to start.","Intent to act is forming. Confirming a timeline, a project owner and a pilot budget will turn interest into progress.","A near-term timeline, committed resources and senior sponsorship are in place: the conditions for rapid, well-governed delivery."]};
-const LT=[{m:"Your organization has strong foundations. An onsite assessment will identify the specific automation scopes that can release the most time and value, so you can move quickly.",n:"Book your onsite AI Readiness Assessment — priority scheduling",b:"Book my assessment"},
-{m:"You have solid foundations and clear potential. An onsite assessment will map where automation and AI agents can release time and improve efficiency across your departments.",n:"Book your onsite AI Readiness Assessment",b:"Book my assessment"},
-{m:"You are building the foundations for automation. A short conversation will help identify the first steps — often digitalizing key workflows — that create quick, visible results.",n:"Book a 20-minute discovery call",b:"Book a discovery call"},
-{m:"You are at the start of the journey, which is the best time to plan it well. We will share practical first steps to build a digital foundation that makes future automation easy.",n:"Receive our practical getting-started guide",b:"Send me the guide"}];
+// v2.6: result texts (level and area messages) live only in Code.gs; the site shows no score, level or area result.
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const app=document.getElementById('app'),meters=document.getElementById('meters');
-const N=Q.length,FORM=N+1,RES=N+2; // screen 0 = Q1, screens 1..15 = Q2..Q16, 16 = Q17 + Q18, 17 = result
-let st={v:'2.5',i:0,a:Array(N).fill(null),c:{}};
-try{const s=JSON.parse(sessionStorage.getItem('jl-aira')||'null');if(s&&s.v==='2.5'&&Array.isArray(s.a))st=s}catch(e){}
+const app=document.getElementById('app'),stepsEl=document.getElementById('steps');
+const N=Q.length,FORM=N+1,RES=N+2; // screen 0 = Q1, screens 1..15 = Q2..Q16, 16 = Q17 + Q18, 17 = thank-you
+let st={v:'2.6',i:0,a:Array(N).fill(null),c:{}};
+try{const s=JSON.parse(sessionStorage.getItem('jl-aira')||'null');if(s&&s.v==='2.6'&&Array.isArray(s.a))st=s}catch(e){}
 const save=()=>{try{sessionStorage.setItem('jl-aira',JSON.stringify(st))}catch(e){}};
 const sel=(q,v)=>q.m?(Array.isArray(v)?v:[]):(v?[v]:[]);
-function drawMeters(){const r=scoreAll(st.a);meters.innerHTML=r.ar.map(x=>`<div class="meter"><div><span>${x.n}</span></div><div class="t"><i style="width:${x.pc*100}%"></i></div></div>`).join('')}
+// "Your progress": the five section names, ticked when every question in the section is answered (no scores shown)
+function drawSteps(){
+  const done=k=>Q.every((q,i)=>q.a!==k||pts(q,st.a[i])>0)&&(k!==0||!!(st.c.co&&st.c.bd));
+  const cur=st.i===0?0:st.i<=N?Q[st.i-1].a:-1;
+  stepsEl.innerHTML=SECTIONS.slice(0,5).map((n,k)=>{const d=done(k);return `<li class="${d?'done':k===cur?'cur':''}"><i aria-hidden="true">✓</i><span>${n.replace(/^Section \d+: /,'')}</span><span class="sr" style="position:absolute;left:-9999px">${d?' (complete)':''}</span></li>`}).join('')}
 function head(n){return `<div class="prog"><span>Question ${n} of 18</span><span>${Math.round((n-1)/18*100)}% complete</span></div><div class="bar"><b style="width:${(n-1)/18*100}%"></b></div>`}
 function step(){
-  drawMeters();save();document.querySelector('.hero').classList.toggle('tall',st.i>=FORM);
+  drawSteps();save();document.querySelector('.hero').classList.toggle('tall',st.i>=FORM);
   const f=id=>document.getElementById(id);
   if(st.i===0){
     app.innerHTML=`${head(1)}<div class="area">${SECTIONS[0]}</div><div class="q" id="qt">1. What is your company name and what does your business primarily do?</div>
@@ -203,7 +193,7 @@ function step(){
       let s=sel(q,st.a[qi]).slice();
       if(s.includes(v))s=s.filter(k=>k!==v);else if(v===q.x)s=[v];else{s=s.filter(k=>k!==q.x);if(q.max&&s.length>=q.max){f('hint').textContent=`You can select up to three. Untick one to choose another.`;return}s.push(v)}
       st.a[qi]=s.sort((x,y)=>x-y);app.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',s.includes(+x.dataset.v)));
-      f('next').disabled=!pts(q,st.a[qi]);drawMeters();save()});
+      f('next').disabled=!pts(q,st.a[qi]);drawSteps();save()});
     f('next').onclick=()=>{st.i++;step()};f('back').onclick=()=>{st.i--;step()};
     return}
   if(st.i===FORM){
@@ -218,50 +208,44 @@ function step(){
       <label>Phone number<input id="ph" type="tel" autocomplete="tel"></label>
       <label class="full">Company website (optional)<input id="ws" type="url" autocomplete="url" placeholder="www.example.com"></label>
       <input id="hp" name="fax_number" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
-      <label class="chk full"><input type="checkbox" id="ok">I agree that JoulesLabs may use my answers to prepare my result and contact me about it.</label>
+      <label class="chk full"><input type="checkbox" id="ok">I agree that JoulesLabs may use my answers to prepare my report and contact me about it.</label>
       <div class="err full" id="er"></div>
-      <div class="nav full" style="margin-top:0"><button type="button" class="b sec" id="back">Back</button><button class="b pri">See my result</button></div>
+      <div class="nav full" style="margin-top:0"><button type="button" class="b sec" id="back">Back</button><button class="b pri" id="sendbtn">Submit and get my report</button></div>
     </form>`;
     for(const k of['pr','nm','ds','em','ph','ws'])if(st.c[k])f(k).value=st.c[k];
     f('back').onclick=()=>{for(const k of['pr','nm','ds','em','ph','ws'])st.c[k]=f(k).value.trim();st.i=N;step()};
     f('fm').onsubmit=e=>{e.preventDefault();for(const k of['pr','nm','ds','em','ph','ws'])st.c[k]=f(k).value.trim();
       const bad=!st.c.pr?'Please describe one problem you would like to solve first.':!st.c.nm?'Please enter your name.':!/^\S+@\S+\.\S+$/.test(st.c.em)?'Please enter a valid business email.':!st.c.ph?'Please enter your phone number.':!f('ok').checked?'Please confirm your consent to continue.':'';
-      f('er').textContent=bad;if(!bad){st.hp=f('hp').value;st.sent=false;st.i=RES;step();window.scrollTo({top:0,behavior:'smooth'})}};
+      f('er').textContent=bad;if(!bad){st.hp=f('hp').value;submit()}};
     return}
-  result()}
-function send(r){
-  const m=document.getElementById('msg');
-  if(!SCRIPT_URL){m.textContent='Preview mode: no sheet is connected, so this result was not saved or emailed.';return}
-  if(st.sent){m.textContent=`Your result has been sent to ${st.c.em}.`;return}
-  m.textContent='Sending your result by email…';
-  const body={version:'2.5',company:st.c.co,business:st.c.bd,answers:st.a,priority:st.c.pr,name:st.c.nm,designation:st.c.ds,email:st.c.em,phone:st.c.ph,companyWebsite:st.c.ws,consent:true,fax_number:st.hp||'',page:location.href,score:r.total,level:r.L.l};
-  fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})
-   .then(()=>{st.sent=true;save();m.textContent=`Your result has been sent to ${st.c.em}. Please check your inbox (and spam folder).`})
-   .catch(()=>{m.textContent='We could not send your result just now. Please try again later or write to hello@jouleslabs.com.'});
-}
-function result(){
+  thanks()}
+// Submit: Code.gs scores the answers again on the server, saves the lead and emails the report.
+// The thank-you screen appears only after Code.gs confirms {ok:true}; on any error the answers are kept and Retry is shown.
+function submit(){
+  const btn=document.getElementById("sendbtn"),er=document.getElementById('er');
   const r=scoreAll(st.a);if(!r.complete){st.i=1+r.s.findIndex(x=>!x);step();return}
-  const tot=r.total,L=r.L,T=LT[LV.indexOf(L)],ar=r.ar;
-  const best=ar.reduce((a,b)=>b.pc>a.pc?b:a),foc=ar.reduce((a,b)=>b.pc<a.pc?b:a);
-  const R=88,C=2*Math.PI*R,frac=(tot-15)/45;
-  document.getElementById('kick').textContent='AI Readiness Assessment';
-  document.getElementById('ttl').textContent='Your readiness result';
-  document.getElementById('sub').textContent=`Prepared for ${st.c.nm}${st.c.ds?', '+st.c.ds:''} — ${st.c.co}`;
-  document.getElementById('side').hidden=true;document.querySelector('.hero').style.gridTemplateColumns='minmax(0,1fr)';
-  app.innerHTML=`<div class="res"><div class="dial"><svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2CB0FC"/><stop offset="1" stop-color="#0054B8"/></linearGradient></defs><circle cx="100" cy="100" r="${R}" fill="none" stroke="var(--soft)" stroke-width="16"/><circle cx="100" cy="100" r="${R}" fill="none" stroke="url(#gd)" stroke-width="16" stroke-linecap="round" stroke-dasharray="${C*frac} ${C}" transform="rotate(-90 100 100)"/></svg><div class="n"><b>${tot}</b><small>out of 60</small></div></div>
-  <div><div class="area">Your level</div><div class="lvl">${L.l}</div><p style="margin:0">${T.m}</p>
-  <div class="scale">${LV.slice().reverse().map(l=>`<div class="${l===L?'on':''}">${l.l}<small>${l.r}</small></div>`).join('')}</div></div></div>
-  <div class="areas">${ar.map(a=>{const t=["Early","Developing","Strong"][a.b];return `<div class="ac"><h3>${a.n}<span class="tag ${t}">${t}</span></h3><div class="t"><i style="width:${a.pc*100}%"></i></div><p><b style="color:var(--ink)">${a.s} / ${a.mx}</b> — ${MSG[a.n][a.b]}</p></div>`}).join('')}</div>
-  <p style="margin:18px 0 0"><b>Strongest area:</b> ${best.n} &nbsp;·&nbsp; <b>Area to focus on:</b> ${foc.n}</p>
-  ${st.c.pr?`<p style="margin:8px 0 0"><b>Your first priority:</b> ${esc(st.c.pr)}</p>`:''}
-  <div class="cta"><div><div class="area">Recommended next step</div><strong>${T.n}</strong></div><div style="display:flex;gap:10px;flex-wrap:wrap">${L.g!=="D"&&BOOKING_URL?`<a class="b pri go" id="go" href="${BOOKING_URL}" target="_blank" rel="noopener">${T.b}</a>`:`<button class="b pri go" id="go">${T.b}</button>`}<button class="b sec" id="cp">Copy my result</button></div></div>
-  <p class="small" id="msg" style="margin:12px 0 0"></p>`;
-  send(r);
-  document.getElementById('go').onclick=()=>{document.getElementById('msg').textContent=L.g==="D"?'Thank you — we will email you our getting-started guide shortly. You can also write to hello@jouleslabs.com.':'Pick a time that suits you in the booking page that has opened. You can also write to hello@jouleslabs.com.'};
-  document.getElementById('cp').onclick=async()=>{const txt=`AI Readiness result — ${st.c.co}\nScore: ${tot}/60 (${L.l})\n${ar.map(a=>`${a.n}: ${a.s}/${a.mx}`).join('\n')}\nNext step: ${T.n}`;
-    try{await navigator.clipboard.writeText(txt);document.getElementById('msg').textContent='Result copied.'}catch(e){document.getElementById('msg').textContent='Copy is not available here.'}};
+  if(!SCRIPT_URL){st.sent=true;st.i=RES;step();return} // preview mode: nothing is saved or emailed
+  btn.disabled=true;btn.textContent='Submitting…';er.textContent='';
+  const body={version:'2.6',company:st.c.co,business:st.c.bd,answers:st.a,priority:st.c.pr,name:st.c.nm,designation:st.c.ds,email:st.c.em,phone:st.c.ph,companyWebsite:st.c.ws,consent:true,fax_number:st.hp||'',page:location.href,referrer:document.referrer||''};
+  fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})
+   .then(res=>res.json()).then(d=>{if(!d||!d.ok)throw new Error('not saved');st.sent=true;st.i=RES;step();window.scrollTo({top:0,behavior:'smooth'})})
+   .catch(()=>{btn.disabled=false;btn.textContent='Submit and get my report';
+     er.innerHTML='';const box=document.createElement('div');box.className='retry';box.innerHTML='<span>We could not submit your answers just now. Please try again.</span><button type="button" class="b pri">Retry</button>';
+     er.appendChild(box);box.querySelector('button').onclick=submit});
 }
-if(st.i>=RES&&!st.c.em)st.i=FORM;
+function thanks(){
+  if(!st.sent){st.i=FORM;step();return}
+  const first=(st.c.nm||'').trim().split(/\s+/)[0]||'';
+  document.getElementById('side').hidden=true;document.querySelector('.hero').style.gridTemplateColumns='minmax(0,1fr)';
+  app.innerHTML=`<div class="ty"><div class="ic"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+  <h2>Thank you, ${esc(first)}.</h2>
+  <p>Your answers have been received. Your AI Readiness Report for <b>${esc(st.c.co)}</b> is being prepared and will be sent to <b>${esc(st.c.em)}</b> shortly after it is generated.</p>
+  <p class="small">If it does not arrive within 15 minutes, please check your spam folder or write to <a class="lnk" href="mailto:hello@jouleslabs.com">hello@jouleslabs.com</a>.</p>
+  ${SCRIPT_URL?'':'<p class="small"><b>Preview mode:</b> no sheet is connected, so nothing was saved or emailed.</p>'}
+  <div class="acts"><a class="b go" href="${BOOKING_URL}" target="_blank" rel="noopener">Book your onsite AI Readiness Assessment</a>
+  <a class="lnk" href="https://jouleslabs.com" target="_blank" rel="noopener">Visit jouleslabs.com</a></div></div>`;
+}
+if(st.i>=RES&&(!st.c.em||!st.sent))st.i=FORM;
 const hd=document.querySelector('header.top');
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)hd.addEventListener('pointermove',e=>{const r=hd.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
   hd.style.setProperty('--mx',x*100+'%');hd.style.setProperty('--my',y*100+'%');hd.style.setProperty('--px',(x-.5).toFixed(3));hd.style.setProperty('--py',(y-.5).toFixed(3))});
