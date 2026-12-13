@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>JoulesLabs AIRA Admin: clickable prototype</title>
+<meta name="claude:search" content="Clickable prototype of an admin panel and lightweight lead CRM for an AI readiness pre-screening questionnaire. Shows sign-in, a dashboard, a lead list and Kanban pipeline, lead detail with answers, scores and follow-ups, a versioned question and scoring editor with a test console, users and role permissions, settings and an audit log. Light admin theme with a dark sidebar, sample data only.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* JoulesLabs AI Readiness Assessment: admin panel + lead CRM. Static prototype for engineering (PRD JL-AIRA-PRD01 v1.0).
+   Mock data only, no backend. Design tokens follow PRD section 8. */
+:root{--blue:#0054B8;--yel:#FEB909;--ink:#191B22;--mid:#010109;--el:#002BDC;--sky:#2CB0FC;--ice:#D4F0FC;
+--mut:#5B6475;--line:#E2E7EF;--soft:#EEF3FA;--page:#F7F9FB;--err:#C62828;
+--sg-bg:#D9F2DD;--sg-fg:#14532D;--dv-bg:#FFF2CC;--dv-fg:#5C4400;--ea-bg:#E0F2FE;--ea-fg:#075985}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font:14px/1.5 Manrope,system-ui,sans-serif;color:var(--ink);background:var(--page)}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px}
+@media(min-width:861px){input,select,textarea{font-size:14px}}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+h1{font-size:24px;font-weight:800;margin:0}h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}
+.mut{color:var(--mut)}.sm{font-size:13px}.xs{font-size:12px}
+/* shell */
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.side{align-self:start;background:var(--mid);color:#fff;padding:18px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.logo{display:flex;align-items:center;gap:10px;padding:4px 10px 18px;font-weight:800;font-size:16px}
+.mark{width:26px;height:22px;position:relative;flex:none}.mark i{position:absolute;width:12px;height:18px;transform:skewX(-18deg);border-radius:2px}
+.mark i:first-child{left:2px;top:4px;background:var(--yel)}.mark i:last-child{left:12px;top:0;background:var(--sky)}
+.logo small{display:block;font-size:11px;font-weight:600;color:#9AA6C1;letter-spacing:.04em}
+.nav a{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:10px;color:#C7D3EE;text-decoration:none;font-weight:600}
+.nav a:hover{background:rgba(255,255,255,.06);color:#fff}.nav a.on{background:var(--blue);color:#fff}
+.nav svg{width:20px;height:20px;flex:none}
+.nav .cnt{margin-left:auto;background:var(--yel);color:var(--ink);font-size:11px;font-weight:800;border-radius:20px;padding:0 7px}
+.side .foot{margin-top:auto;font-size:12px;color:#9AA6C1;padding:10px}
+.main{display:flex;flex-direction:column;min-height:100vh}
+.top{display:flex;align-items:center;gap:12px;padding:12px 24px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top .proto{background:var(--yel);color:var(--ink);font-weight:800;font-size:11px;border-radius:6px;padding:3px 8px;letter-spacing:.04em}
+.top .sp{flex:1}
+.role{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--mut)}
+.role select{min-height:36px;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;background:#fff;font-weight:700;color:var(--ink)}
+.av{width:34px;height:34px;border-radius:50%;background:var(--ice);color:var(--blue);display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.content{padding:24px;max-width:1320px;width:100%}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.ph p{margin:4px 0 0}
+/* components */
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g21{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}.g2w{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.g3t{grid-template-columns:40px minmax(0,2fr) minmax(0,1fr)}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kpi .v{font-size:28px;font-weight:800;line-height:1.1;margin-top:4px}.kpi .d{font-size:12px;color:var(--mut)}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:11px;border:0;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.b.pri{background:var(--blue);color:#fff}.b.pri:hover{background:#00479c}
+.b.cta{background:var(--yel);color:var(--ink)}
+.b.sec{background:#fff;color:var(--ink);border:1.5px solid var(--line)}.b.sec:hover{border-color:var(--blue)}
+.b.ghost{background:transparent;color:var(--blue);padding:0 8px}
+.b.dng{background:#fff;color:var(--err);border:1.5px solid #f3c7c7}
+.b:disabled,.b.dis{background:#E6EEF9!important;color:#8FA3C2!important;border-color:transparent!important;cursor:not-allowed}
+.b svg{width:18px;height:18px}
+.fld{display:grid;gap:6px;font-weight:600;font-size:13px}
+.inp,.fld input,.fld select,.fld textarea{min-height:40px;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;background:#fff;width:100%}
+.fld textarea{resize:vertical}
+.inp:disabled,.fld input:disabled,.fld select:disabled,.fld textarea:disabled{background:var(--page);color:var(--mut)}
+.tag{display:inline-flex;align-items:center;font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;white-space:nowrap;background:var(--soft);color:var(--ink)}
+.tag.Strong{background:var(--sg-bg);color:var(--sg-fg)}.tag.Developing{background:var(--dv-bg);color:var(--dv-fg)}.tag.Early{background:var(--ea-bg);color:var(--ea-fg)}
+.tag.draft{background:var(--dv-bg);color:var(--dv-fg)}.tag.published{background:var(--sg-bg);color:var(--sg-fg)}.tag.retired{background:#ECEEF2;color:var(--mut)}
+.tag.over{background:#FDECEA;color:var(--err)}.tag.today{background:var(--dv-bg);color:var(--dv-fg)}
+.gr{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;font-weight:800;font-size:13px;flex:none}
+.gr.A{background:var(--blue);color:#fff}.gr.B{background:var(--el);color:#fff}.gr.C{background:var(--yel);color:var(--ink)}.gr.D{background:var(--ice);color:var(--ink)}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;border-radius:20px;padding:3px 10px;background:var(--soft);white-space:nowrap}
+.st::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--c,#8FA3C2)}
+.bar{height:8px;border-radius:9px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--blue);border-radius:9px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;font-weight:700;color:var(--mut);padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;user-select:none}
+th.s{cursor:pointer}th.s:hover{color:var(--blue)}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.click{cursor:pointer}tr.click:hover td{background:#F3F7FD}
+.tw{overflow-x:auto}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.filters .inp{width:auto;min-height:38px;font-size:13px}
+.filters .q{flex:1 1 220px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:20px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:13px;cursor:pointer}
+.chip.on{border-color:var(--blue);background:var(--soft);color:var(--blue)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow-x:auto}
+.tabs button{border:0;background:none;padding:10px 14px;font-weight:700;color:var(--mut);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;min-height:44px}
+.tabs button.on{color:var(--blue);border-color:var(--blue)}
+.internal{background:#FFF8E1;border:1.5px dashed #E0A800;border-radius:12px;padding:12px 16px;display:flex;gap:12px;align-items:flex-start}
+.internal b.lbl{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#7A5A00}
+.tl{list-style:none;margin:0;padding:0}.tl li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.tl .ic{width:34px;height:34px;border-radius:50%;background:var(--soft);display:grid;place-items:center;color:var(--blue)}.tl .ic svg{width:16px;height:16px}
+.kan{display:grid;grid-auto-flow:column;grid-auto-columns:250px;gap:12px;overflow-x:auto;padding-bottom:12px}
+.col{background:#EEF2F8;border-radius:14px;padding:10px;min-height:300px}
+.col h3{display:flex;justify-content:space-between;font-size:13px;padding:4px 6px 10px;margin:0}
+.col.over{outline:2px dashed var(--blue)}
+.kc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;cursor:grab}
+.kc:active{cursor:grabbing}.kc .t{font-weight:700;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.tog{position:relative;width:42px;height:24px;flex:none;display:inline-block}.tog input{opacity:0;width:0;height:0;position:absolute}
+.tog span{position:absolute;inset:0;background:#CBD3E1;border-radius:20px;transition:.2s;cursor:pointer}
+.tog span::after{content:'';position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.tog input:checked+span{background:var(--blue)}.tog input:checked+span::after{transform:translateX(18px)}
+.tog input:disabled+span{opacity:.5;cursor:not-allowed}
+.split{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px}
+.qlist{display:flex;flex-direction:column;gap:4px;max-height:70vh;overflow:auto}
+.qlist button{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:10px;border-radius:10px;border:1.5px solid transparent;background:none;cursor:pointer}
+.qlist button:hover{background:var(--soft)}.qlist button.on{border-color:var(--blue);background:var(--soft)}
+.qn{flex:none;width:30px;height:24px;border-radius:6px;background:var(--ice);color:var(--blue);font-weight:800;font-size:12px;display:grid;place-items:center}
+.orow{display:grid;grid-template-columns:28px minmax(0,1fr) 90px 40px;gap:8px;align-items:center;margin-bottom:8px}
+.orow .n{font-weight:800;color:var(--mut);text-align:center}
+.pts{display:flex;gap:4px}.pts button{width:30px;height:32px;border-radius:8px;border:1.5px solid var(--line);background:#fff;font-weight:800;cursor:pointer}
+.pts button.on{background:var(--blue);border-color:var(--blue);color:#fff}.pts button:disabled{cursor:default}
+.ctab{display:flex;gap:6px;flex-wrap:wrap}.ctab div{border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;text-align:center;min-width:56px}
+.ctab div small{display:block;color:var(--mut);font-size:11px}
+.matrix td,.matrix th{text-align:center}.matrix td:first-child,.matrix th:first-child{text-align:left}
+.empty{padding:28px;text-align:center;color:var(--mut)}
+.note{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:13px}
+.diff-add{background:#E8F6EC}.diff-del{background:#FDECEA;text-decoration:line-through}.diff-chg{background:#FFF6DB}
+.ok{color:#14532D;font-weight:800}.bad{color:var(--err);font-weight:800}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sb{display:flex;justify-content:space-between;align-items:center;gap:10px}
+/* modal + toast */
+.ov{position:fixed;inset:0;background:rgba(1,1,9,.55);display:grid;place-items:center;z-index:50;padding:16px}
+.mod{background:#fff;border-radius:18px;padding:24px;width:min(560px,100%);max-height:90vh;overflow:auto}
+.mod .acts{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+#toast.show{opacity:1}
+/* charts */
+.hb{display:grid;grid-template-columns:150px minmax(0,1fr) 40px;gap:10px;align-items:center;margin-bottom:8px;font-size:13px}
+.vb{display:flex;align-items:flex-end;gap:14px;height:170px;padding-top:10px}
+.vb .c{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.vb .s{width:100%;max-width:44px;display:flex;flex-direction:column-reverse;border-radius:6px 6px 0 0;overflow:hidden}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:10px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+/* sign-in */
+.signin{min-height:100vh;display:grid;place-items:center;background:radial-gradient(700px circle at 70% 20%,rgba(44,176,252,.25),rgba(0,43,220,.12) 40%,transparent 70%),var(--mid);padding:16px}
+.signin .card{width:min(420px,100%);padding:32px;text-align:center;border:0;box-shadow:0 30px 80px -24px rgba(0,43,220,.6)}
+.gbtn{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:11px;background:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer}
+.gbtn:hover{border-color:var(--blue)}
+/* report preview */
+.rep{border:1px solid var(--line);border-radius:12px;overflow:hidden;font-family:Arial,sans-serif;font-size:12px}
+.rep .hd{background:var(--blue);color:#fff;padding:14px 18px}.rep .bd{padding:16px 18px}
+.rep .sc{display:flex;gap:14px;align-items:center}.rep .box{white-space:nowrap;background:var(--blue);color:#fff;border-radius:8px;padding:10px 14px;font-size:22px;font-weight:bold}
+.rep .lv{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:12px 0}.rep .lv div{background:var(--soft);border-radius:6px;padding:6px;text-align:center;font-weight:bold}.rep .lv .on{background:var(--yel)}
+/* mobile: bottom tab bar, cards instead of tables */
+.mcards{display:none}
+.bnav{display:none}
+@media(max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:minmax(0,1fr)}.qlist{max-height:240px}}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.side{display:none}
+  .bnav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--mid);z-index:20;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .bnav a{display:flex;flex-direction:column;align-items:center;gap:2px;color:#9AA6C1;text-decoration:none;font-size:11px;font-weight:700;min-width:56px;min-height:44px;justify-content:center;border-radius:10px}
+  .bnav a.on{color:#fff;background:rgba(0,84,184,.6)}.bnav svg{width:20px;height:20px}
+  .content{padding:16px 14px 90px}.top{padding:10px 14px}.top .who{display:none}
+  .g3,.g2,.g21,.g2w,.g3t{grid-template-columns:minmax(0,1fr)}
+  #toast{bottom:90px}
+  .ltable{display:none}.mcards{display:grid;gap:10px}
+  .hb{grid-template-columns:110px minmax(0,1fr) 34px}}
+@media(max-width:600px){.g4{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.kpi .v{font-size:22px}.role span.l{display:none}.orow{grid-template-columns:22px minmax(0,1fr) 70px 34px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+// ===== SCORING SPEC v2.5 — keep this block identical in index.html, Code.gs and the Excel tool =====
+// Q1, Q17 and Q18 are not scored. Q2–Q16 score 1–4 each: total 15–60.
+// Single choice: p = points for each option, in the order shown.
+// Multi-select (m:1): c = points by the number of options ticked (index = count). x = the exclusive
+// "None / Not sure" option (it counts as 0 ticked). max = the most options allowed (0 = no limit).
+const AREAS=["Organization Profile","Technology Landscape","Challenges & Processes","Digitalization & People","Timing & Commitment"];
+const SECTIONS=["Section 1: About Your Organization","Section 2: Current Technology Landscape","Section 3: Business Challenges & Process Bottlenecks","Section 4: Digitalization, Automation & People Readiness","Section 5: Timing & Commitment","Section 6: One Priority & Contact"];
+const Q=[
+{n:2,a:0,t:"Approximately how many people work in your organization?",o:["1–10","11–50","51–100","101–200","201–500","500+"],p:[1,1,2,3,4,4]},
+{n:3,a:0,t:"Which functions or departments are part of your organization? (Select all that apply)",o:["Operations","Sales & Marketing","Finance & Accounting","HR & Administration","Procurement / Supply Chain","Production / Manufacturing","Customer Service","IT / Technology","Other"],m:1,x:0,max:0,c:[0,1,1,2,2,3,3,4,4,4]},
+{n:4,a:1,t:"Which statement best describes your organization's current use of technology?",o:["Mostly manual; paper, calls, and spreadsheets","Basic digital tools; email, spreadsheets, cloud documents","Business software used by some departments","Multiple systems across departments, with limited integration","Integrated systems and automated workflows across key operations","Advanced, data-driven, and AI-enabled operations"],p:[1,2,2,3,4,4]},
+{n:5,a:1,t:"Which tools or systems does your organization currently use? (Select all that apply)",o:["Excel / Google Sheets","Accounting or payroll software","ERP / CRM","Inventory / POS / Operations software","HRM / Project Management tools","Cloud platforms / shared databases","Custom-built business software","AI tools (ChatGPT, Gemini, Copilot)","None / Not sure"],m:1,x:9,max:0,c:[1,1,2,2,3,3,4,4,4]},
+{n:6,a:1,t:"How well do your current systems and data work together?",o:["Well integrated; information flows between systems","Some systems are connected, but gaps remain","Most systems operate separately; manual transfer is common","Information is mainly stored in files, spreadsheets, or paper","Not sure"],p:[4,3,2,1,1]},
+{n:7,a:2,t:"Where do you experience the most significant operational challenges? (Select up to three)",o:["Repetitive manual work and data entry","Slow approvals or decision-making","Disconnected teams or systems","Reporting and access to reliable information","Customer service and response times","Sales, procurement, or inventory management","Errors, rework, or inconsistent processes","High operating costs or limited productivity","Scaling operations as the business grows","No major challenges / Not sure"],m:1,x:10,max:3,c:[1,2,3,4]},
+{n:8,a:2,t:"What is the main reason work gets delayed or becomes difficult?",o:["Too many manual steps or repeated tasks","Waiting for approvals or specific individuals","Information is difficult to find, share, or verify","Processes involve too many teams or handoffs","Existing software does not support the workflow","Roles and processes are not clearly defined","No recurring bottleneck / Not sure"],p:[4,2,3,3,3,1,1]},
+{n:9,a:2,t:"How standardized are your key business processes?",o:["Clearly documented and followed consistently","Some processes are documented; practices vary by team","Mostly dependent on individual employees' knowledge","Processes are informal and frequently change","Not sure"],p:[4,3,2,1,1]},
+{n:10,a:3,t:"How far would you like to digitalize or automate operations over the next 12–24 months?",o:["Improve a few specific tasks","Automate selected workflows or departments","Connect systems and digitize major business processes","Transform most operations into integrated, data-driven workflows","Exploring options; not yet decided"],p:[2,3,4,4,1]},
+{n:11,a:3,t:"Which areas would you most like to improve through technology? (Select up to three)",o:["Finance, invoices, and document processing","Sales, CRM, and marketing","Customer support","HR and employee administration","Inventory, procurement, and supply chain","Production and operations","Reporting, analytics, and management decisions","Internal approvals and workflow coordination","Not sure yet"],m:1,x:9,max:3,c:[1,2,3,4]},
+{n:12,a:3,t:"How would you describe employees' comfort with digital tools and new technology?",o:["Strong; most use business software confidently","Moderate; employees use common tools but need guidance","Mixed; capability varies by role or department","Limited; many need basic digital skills and training","Not sure"],p:[4,3,2,1,1]},
+{n:13,a:3,t:"How ready is your organization to support employees through technology adoption?",o:["Ready to provide time, training, and management support","Interested, but a structured training plan is needed","Some resistance or limited capacity is expected","Management support or employee availability is uncertain"],p:[4,3,2,1]},
+{n:14,a:4,t:"When would you ideally like to start improving or automating operations?",o:["Immediately / within 1 month","Within 1–3 months","Within 3–6 months","Within 6–12 months","Just exploring for now"],p:[4,4,3,2,1]},
+{n:15,a:4,t:"What level of time and investment could your organization realistically commit?",o:["A small amount of time; budget not yet defined","A few hours per week; budget depends on the business case","We can assign a project owner and allocate a pilot budget","Ready to allocate a team, time, and implementation budget","Not sure yet"],p:[1,2,3,4,1]},
+{n:16,a:4,t:"Who would sponsor or make the final decision on a technology initiative?",o:["Founder / Owner / CEO","Managing Director / Executive Management","Head of Operations / Department Head","CTO / IT Lead","Joint decision across leadership","Not yet identified"],p:[4,4,2,3,3,1]}];
+// Points for one answer: single choice = option number (1-based); multi-select = array of option numbers. Returns 0 if invalid.
+function pts(q,v){
+  if(!q.m){v=Number(v);return Number.isInteger(v)&&v>=1&&v<=q.o.length?q.p[v-1]:0}
+  if(!Array.isArray(v)||!v.length)return 0;
+  const s=v.map(Number);
+  if(s.some(k=>!Number.isInteger(k)||k<1||k>q.o.length)||new Set(s).size!==s.length)return 0;
+  if(q.x&&s.includes(q.x))return s.length===1?q.c[0]:0;
+  if(q.max&&s.length>q.max)return 0;
+  return q.c[Math.min(s.length,q.c.length-1)];
+}
+const LV=[{min:50,g:"A",l:"AI-Ready",r:"50–60"},{min:40,g:"B",l:"Strong Foundation",r:"40–49"},{min:30,g:"C",l:"Building Momentum",r:"30–39"},{min:15,g:"D",l:"Getting Started",r:"15–29"}];
+const band=pc=>pc>=.75?2:pc>=.5?1:0; // 0 Early (<50%), 1 Developing (50–74%), 2 Strong (75%+)
+function scoreAll(ans){
+  const s=Q.map((q,i)=>pts(q,ans[i]));
+  const total=s.reduce((t,x)=>t+x,0);
+  const ar=AREAS.map((n,k)=>{const idx=Q.map((q,i)=>q.a===k?i:-1).filter(i=>i>=0);const sc=idx.reduce((t,i)=>t+s[i],0),mx=idx.length*4;return{n,s:sc,mx,pc:sc/mx,b:band(sc/mx)}});
+  return{s,total,complete:s.every(x=>x>0),L:LV.find(l=>total>=l.min)||LV[3],ar};
+}
+// ===== END SCORING SPEC =====
+// Level and area texts + internal decisions, copied from Code.gs v2.5 (rule set 1.0)
+const MSG={"Organization Profile":["Your organization is compact, with a focused set of functions. Targeted digital tools for your core workflows will create quick, visible results.","Your organization has the scale and range of functions where automation begins to release meaningful time. Starting with one or two departments will show value quickly.","Your size and range of functions create wide scope for automation across departments, with value growing as solutions scale."],
+"Technology Landscape":["Much of your work still runs on manual steps, files or paper. A digital foundation (online forms, a system of record, simple dashboards) will create quick wins and prepare for automation.","Core tools are in place, but systems are not yet fully connected. Linking them and digitalizing the remaining manual flows will unlock more automation.","Your systems are largely digital and connected, a strong base for AI agents and automated workflows."],
+"Challenges & Processes":["Process challenges are not yet clearly defined, or practices are still informal. Mapping and standardizing key workflows is the right first step before automation.","There are clear opportunities to release time from routine work. Making core processes more consistent will let automation deliver results sooner.","Your challenges are clearly identified and your processes are well defined, giving a clear, measurable scope for releasing time through automation."],
+"Digitalization & People":["Your digital ambitions and team readiness are still taking shape. Involving teams early and showing how tools take routine work off their desks will build confidence.","Your ambition is clear and your teams are building digital confidence. Hands-on training and a named champion will help them get the most from new tools.","A clear digital ambition and teams that are comfortable with technology: the conditions for fast, well-supported adoption."],
+"Timing & Commitment":["There is no fixed timeline or commitment yet. A structured assessment will build the business case and identify the right moment to start.","Intent to act is forming. Confirming a timeline, a project owner and a pilot budget will turn interest into progress.","A near-term timeline, committed resources and senior sponsorship are in place: the conditions for rapid, well-governed delivery."]};
+const LT = [
+  { m: 'Your organization has strong foundations. An onsite assessment will identify the specific automation scopes that can release the most time and value, so you can move quickly.', n: 'Book your onsite AI Readiness Assessment — priority scheduling', internal: 'Go onsite — priority (schedule within 2 weeks)' },
+  { m: 'You have solid foundations and clear potential. An onsite assessment will map where automation and AI agents can release time and improve efficiency across your departments.', n: 'Book your onsite AI Readiness Assessment', internal: 'Go onsite' },
+  { m: 'You are building the foundations for automation. A short conversation will help identify the first steps — often digitalizing key workflows — that create quick, visible results.', n: 'Book a 20-minute discovery call', internal: 'Discovery call first; onsite if a clear priority and sponsor emerge' },
+  { m: 'You are at the start of the journey, which is the best time to plan it well. We will share practical first steps to build a digital foundation that makes future automation easy.', n: 'Receive our practical getting-started guide', internal: 'Nurture; share guidance and revisit in 6 months' }
+];
+
+// ---------- icons ----------
+const I=(p)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const ic={
+dash:I('<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>'),
+leads:I('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.7 3 2.4 3.5 5.2"/>'),
+pipe:I('<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>'),
+fu:I('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M8 15l2.5 2.5L16 13"/>'),
+rules:I('<path d="M9 5h11M9 12h11M9 19h11"/><path d="M4 5h.01M4 12h.01M4 19h.01" stroke-width="3"/>'),
+users:I('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.2-6 8-6s7 2 8 6"/><path d="M19 3l1.5 1.5L23 2" />'),
+set:I('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
+audit:I('<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>'),
+phone:I('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>'),
+mail:I('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'),
+note:I('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>'),
+flag:I('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'),
+cal:I('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/>'),
+doc:I('<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/>'),
+plus:I('<path d="M12 5v14M5 12h14"/>'),
+dl:I('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'),
+back:I('<path d="M15 18l-6-6 6-6"/>'),
+check:I('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+user:I('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.2-6 8-6s7 2 8 6"/>'),
+lock:I('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
+pin:I('<path d="M12 17v5M8 3h8l-1 6 3 3H6l3-3z"/>'),
+eye:I('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>')
+};
+
+// ---------- mock data ----------
+const TODAY=new Date('2026-12-13T10:30:00+06:00');
+const dAgo=(n,h=10,m=0)=>new Date(Date.UTC(2026,11,13-n,h-6,m)); // n days before 13 Dec 2026, at h:m Dhaka time
+const fmtD=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Dhaka'});
+const fmtDT=d=>d.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Dhaka'});
+const dhDay=d=>Math.floor((d.getTime()+6*3600e3)/864e5); // calendar day in Dhaka
+const dayDiff=d=>dhDay(d)-dhDay(TODAY);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const RATING=["Early","Developing","Strong"];
+
+const USERS=[
+{id:'u1',name:'Farid Ahmed',email:'farid@jouleslabs.com',role:'Admin',auth:'Google',active:true,last:dAgo(0,9,12)},
+{id:'u2',name:'Abdullah Al Mamun',email:'abdullah@jouleslabs.com',role:'Admin',auth:'Google',active:true,last:dAgo(1,17,40)},
+{id:'u3',name:'Fahim Al Emroz',email:'fahim@jouleslabs.com',role:'Admin',auth:'Google',active:true,last:dAgo(0,8,55)},
+{id:'u4',name:'Rafiq Islam',email:'rafiq@jouleslabs.com',role:'Sales Manager',auth:'Google',active:true,last:dAgo(0,9,40)},
+{id:'u5',name:'Nusrat Jahan',email:'nusrat@jouleslabs.com',role:'Officer',auth:'Google',active:true,last:dAgo(0,10,2)},
+{id:'u6',name:'Tanvir Hasan',email:'tanvir@jouleslabs.com',role:'Officer',auth:'Email + 2FA',active:true,last:dAgo(2,15,10)},
+{id:'u7',name:'Arifur Rahman Naim',email:'naim@jouleslabs.com',role:'Viewer',auth:'Google',active:true,last:dAgo(3,11,0)},
+{id:'u8',name:'Mehedi Hasan Nahid',email:'nahid@jouleslabs.com',role:'Viewer',auth:'Google',active:true,last:dAgo(1,12,30)},
+{id:'u9',name:'Sabbir Ahmed',email:'sabbir@jouleslabs.com',role:'Officer',auth:'Google',active:false,last:dAgo(40,10,0)}];
+const AS_USER={Admin:'u1','Sales Manager':'u4',Officer:'u5',Viewer:'u7'};
+const uName=id=>(USERS.find(u=>u.id===id)||{name:'Unassigned'}).name;
+const initials=n=>n.split(' ').map(x=>x[0]).slice(0,2).join('');
+
+let STATUSES=[
+{k:'new',n:'New',c:'#2CB0FC'},{k:'contacted',n:'Contacted',c:'#0054B8'},{k:'disc',n:'Discovery call booked',c:'#7C5CFC'},
+{k:'onsite',n:'Onsite booked',c:'#002BDC'},{k:'done',n:'Onsite completed',c:'#0E7490'},{k:'prop',n:'Proposal sent',c:'#B7791F'},
+{k:'won',n:'Won',c:'#15803D'},{k:'nurture',n:'Nurture',c:'#8FA3C2'},{k:'lost',n:'Lost',c:'#C62828'}];
+const LOST=['No response','No budget','Timing','Chose another provider','Other'];
+const stOf=k=>STATUSES.find(s=>s.k===k)||STATUSES[0];
+const stTag=k=>{const s=stOf(k);return `<span class="st" style="--c:${s.c}">${esc(s.n)}</span>`};
+
+// answers generated from a readiness level p (0..1), then scored with the real scoring spec
+function genAnswers(p,seed){
+  let r=seed;const rnd=()=>{r=(r*9301+49297)%233280;return r/233280};
+  return Q.map(q=>{
+    let t=Math.max(1,Math.min(4,Math.round(1+3*p+(rnd()-.5)*1.6)));
+    if(!q.m){let opts=q.p.map((v,i)=>[v,i+1]).filter(x=>x[0]===t);while(!opts.length){t=t>2?t-1:t+1;opts=q.p.map((v,i)=>[v,i+1]).filter(x=>x[0]===t)}return opts[Math.floor(rnd()*opts.length)][1]}
+    let k=q.c.findIndex((v,i)=>i>0&&v===t);if(k<1)k=q.c.findIndex((v,i)=>i>0&&v>=t);if(k<1)k=1;
+    if(q.max&&k>q.max)k=q.max;
+    const pool=q.o.map((_,i)=>i+1).filter(i=>i!==q.x);const s=[];while(s.length<k){const v=pool[Math.floor(rnd()*pool.length)];if(!s.includes(v))s.push(v)}
+    return s.sort((a,b)=>a-b)});
+}
+const SRC=['google / cpc','facebook / paid_social','linkedin / organic','direct','referral','event / dhaka-ai-summit'];
+const L0=[
+['Meghna Textiles Ltd','Garments manufacturing and export','Shahidul Karim','Director, Operations','.91',3,'onsite','u5',2,'facebook / paid_social'],
+['Karnaphuli Logistics','Freight forwarding and warehousing','Nadia Rahman','Chief Operating Officer','.83',1,'new',null,0,'google / cpc'],
+['Sundarban Foods PLC','Packaged food production and distribution','Imran Chowdhury','Managing Director','.72',5,'contacted','u5',1,'linkedin / organic'],
+['Rupsha Steel Mills','Steel rods and structural products','Kamal Uddin','Head of IT','.55',7,'disc','u6',3,'direct'],
+['Jamuna Retail Group','Supermarket chain, 40 outlets','Farzana Haque','Head of Business Excellence','.68',2,'new','u5',0,'facebook / paid_social'],
+['Teesta Agro Industries','Agro processing and cold storage','Mahmud Hasan','Chief Executive Officer','.34',9,'nurture','u6',30,'google / cpc'],
+['Brahmaputra Ceramics','Tiles and sanitary ware manufacturing','Sharmin Akter','GM, Finance','.62',12,'prop','u4',5,'referral'],
+['Surma Hospitality','Hotels and serviced apartments','Rezaul Karim','Director','.47',4,'contacted','u6',-1,'facebook / paid_social'],
+['Dhaleshwari Properties','Real estate development and sales','Tahmina Sultana','Head of Sales','.78',6,'done','u5',2,'event / dhaka-ai-summit'],
+['Kirtonkhola Healthcare','Diagnostic centres and clinics','Dr. Ashraful Alam','Chief Operating Officer','.58',0,'new',null,1,'google / cpc'],
+['Shitalakshya Packaging','Corrugated and flexible packaging','Monirul Islam','Plant Manager','.28',15,'lost','u6',null,'direct'],
+['Gorai Microfinance','Microfinance and savings services','Ruma Begum','Executive Director','.86',20,'won','u4',null,'referral'],
+['Madhumati Education Trust','Private schools, 6 campuses','Anisur Rahman','Registrar','.40',8,'contacted','u5',-2,'linkedin / organic'],
+['Buriganga Pharma Ltd','Generic medicines manufacturing','Dr. Nasreen Sultana','Director, Quality & Operations','.95',1,'disc','u5',4,'event / dhaka-ai-summit'],
+['Kushiyara Tea Estates','Tea plantation and processing','Hasan Mahmud','General Manager','.22',11,'nurture','u6',60,'facebook / paid_social'],
+['Atrai Electronics','Consumer electronics distribution','Sadia Afrin','Head of Supply Chain','.64',0,'new','u5',0,'google / cpc']];
+let LEADS=L0.map((x,i)=>{
+  const a=genAnswers(+x[4],i*37+11),r=scoreAll(a),k=LV.indexOf(r.L);
+  const ar=r.ar.map(z=>({...z,rating:RATING[z.b]}));
+  const best=ar.reduce((p,q)=>q.pc>p.pc?q:p),foc=ar.reduce((p,q)=>q.pc<p.pc?q:p);
+  const sub=dAgo(x[5],9+(i%8),(i*13)%60);
+  const slug=x[0].toLowerCase().replace(/[^a-z]+/g,'').slice(0,12);
+  return {id:'L-'+(1040+i),co:x[0],bd:x[1],nm:x[2],ds:x[3],em:x[2].split(' ').slice(-1)[0].toLowerCase().replace(/[^a-z]/g,'')+'@'+slug+'.com.bd',ph:'+880 17'+String(10000000+i*7345121%89999999).slice(0,8),ws:'www.'+slug+'.com.bd',
+    a,r,ar,best,foc,total:r.total,g:r.L.g,lv:r.L.l,internal:LT[k].internal,status:x[6],owner:x[7],sub,src:x[9],rs:'1.0',size:Q[0].o[a[0]-1],
+    pr:['Faster invoice and document processing','Reduce time spent on daily sales reporting','Automate purchase approvals','Track inventory across warehouses in real time','Reduce manual data entry in HR and payroll','Respond to customer enquiries faster'][i%6],
+    fu:x[8]===null?null:{due:new Date(TODAY.getTime()+x[8]*864e5),type:['Call','Email','Meeting'][i%3],who:x[7]||'u4',desc:x[8]<=0?'First contact call':'Follow up on next step'},
+    lost:x[6]==='lost'?'No budget':null,tags:i%4===0?['event']:i%5===0?['referral']:[],
+    notes:[],tl:[],report:'sent'}});
+// timeline + notes
+LEADS.forEach((l,i)=>{
+  l.tl.push({t:l.sub,ty:'submit',u:null,x:`Assessment submitted (rule set ${l.rs}): ${l.total}/60, Grade ${l.g}`});
+  l.tl.push({t:new Date(l.sub.getTime()+2*60e3),ty:'email',u:null,x:'Report email sent to '+l.em+' (PDF attached)'});
+  l.tl.push({t:new Date(l.sub.getTime()+2*60e3),ty:'email',u:null,x:'New lead alert sent to hello@jouleslabs.com'});
+  if(l.owner)l.tl.push({t:new Date(l.sub.getTime()+50*60e3),ty:'assign',u:'u4',x:'Assigned to '+uName(l.owner)});
+  if(l.status!=='new'){l.tl.push({t:new Date(l.sub.getTime()+26*3600e3),ty:'status',u:l.owner,x:'Status changed: New → Contacted'});
+    l.notes.push({id:'n'+i,u:l.owner||'u4',t:new Date(l.sub.getTime()+26*3600e3),pin:i%3===0,b:['Spoke with '+l.nm.split(' ')[0]+'. Main interest: '+l.pr.toLowerCase()+'. Asked for a short overview before booking.','Called, no answer. Sent a follow-up email with the booking link.','Positive call. The '+l.ds+' will involve two department heads.'][i%3]})}
+  if(['disc','onsite','done','prop','won'].includes(l.status))l.tl.push({t:new Date(l.sub.getTime()+30*3600e3),ty:'book',u:null,x:'Timetics booking created: '+(l.status==='disc'?'Discovery call (20 minutes)':'Onsite AI Readiness Assessment')});
+  if(!['new','contacted'].includes(l.status))l.tl.push({t:new Date(l.sub.getTime()+31*3600e3),ty:'status',u:l.owner,x:'Status changed: Contacted → '+stOf(l.status).n});
+  if(i===2)l.report='review';
+  if(i===7)l.report='failed';
+  l.tl.sort((a,b)=>b.t-a.t)});
+
+let RULESETS=[
+{v:'1.0',status:'published',note:'Launch questionnaire: CTO 18 questions, Q2–Q16 scored (Appendix A and B)',by:'u1',at:dAgo(3,16,20),def:null},
+{v:'1.1',status:'draft',note:'',by:'u1',at:dAgo(0,9,5),def:null}];
+const mkDef=()=>JSON.parse(JSON.stringify({Q,AREAS,SECTIONS,LV,MSG,LT,bands:[50,75]}));
+RULESETS[0].def=mkDef();RULESETS[1].def=mkDef();
+RULESETS[1].def.Q[6].t="What is the main reason work gets delayed or becomes difficult today?";
+RULESETS[1].def.Q[6].o[4]="Current software does not support the workflow well";
+
+const PERMS=[
+['dash','View dashboard and analytics'],['leads','View leads'],['internal','See internal decision on a lead'],['edit','Change status, add notes and follow-ups'],
+['assign','Assign or reassign leads'],['export','Export leads (CSV / Excel)'],['report','Regenerate or resend a report'],['delete','Delete or anonymize a lead'],
+['rules','Edit rule sets (draft)'],['publish','Publish or archive a rule set'],['tpl','Edit email and report templates, settings'],['users','Manage users, roles and permissions']];
+// values: true | false | 'assigned' | 'view'
+let ROLES={
+'Admin':{dash:true,leads:'all',internal:true,edit:true,assign:true,export:true,report:true,delete:true,rules:true,publish:true,tpl:true,users:true},
+'Sales Manager':{dash:true,leads:'all',internal:true,edit:true,assign:true,export:true,report:true,delete:false,rules:'view',publish:false,tpl:false,users:false},
+'Officer':{dash:'assigned',leads:'assigned',internal:true,edit:'assigned',assign:false,export:false,report:'assigned',delete:false,rules:false,publish:false,tpl:false,users:false},
+'Viewer':{dash:true,leads:'all',internal:true,edit:false,assign:false,export:false,report:false,delete:false,rules:false,publish:false,tpl:false,users:false}};
+
+let SETTINGS={notify:'hello@jouleslabs.com',sender:'JoulesLabs',from:'hello@jouleslabs.com',reply:'hello@jouleslabs.com',tz:'Asia/Dhaka (UTC+6)',
+ onsiteUrl:'https://timetics.ai/jouleslabs/onsite-ai-readiness-assessment',discUrl:'https://timetics.ai/jouleslabs/discovery-call',
+ map:{A:'onsite',B:'onsite',C:'disc',D:'disc'},review:false,guide:'JoulesLabs_Getting_Started_Guide.pdf',fuDays:{A:1,B:2,C:3,D:5},retention:24,
+ assignRule:'Round-robin: Nusrat Jahan, Tanvir Hasan',workdays:'Sunday to Thursday',digest:true};
+let TEMPLATES=[
+{k:'report',n:'Report email (visitor)',subj:'Your AI Readiness Report: {score}/60, {level}',body:'Dear {name},\n\nThank you for completing the AI Readiness Assessment for {company}.\n\nYour score is {score}/60 and your readiness level is {level}. Your full report is attached.\n\nRecommended next step: {next_step}\n\n[Button: {booking_label} → {booking_url}]\n\nSimply reply to this email if you have any questions.\n\nKind regards,\nJoulesLabs'},
+{k:'alert',n:'New lead alert (team)',subj:'New lead: Grade {grade} ({score}/60), {company}',body:'{name}, {designation}, {company}\nBusiness: {business}\nSize: {size}\nFirst priority: {priority}\n\nScore {score}/60, Grade {grade} ({level})\nInternal decision: {internal_decision}\nAreas: {area_scores}\n\nOpen the lead: {lead_url}'},
+{k:'assign',n:'Assignment (owner)',subj:'Lead assigned to you: {company} (Grade {grade})',body:'Hello {owner},\n\n{company} has been assigned to you.\nScore {score}/60, Grade {grade}. First follow-up due {followup_date}.\n\nOpen the lead: {lead_url}'},
+{k:'digest',n:'Daily follow-up digest (09:00 Dhaka)',subj:'Your follow-ups for {date}',body:'Hello {owner},\n\nDue today: {due_today_count}\nOverdue: {overdue_count}\n\n{followup_list}'}];
+let AUDIT=[
+{t:dAgo(0,10,2),u:'u5',a:'Sign-in',e:'Google (nusrat@jouleslabs.com)',ip:'103.88.x.x'},
+{t:dAgo(0,9,40),u:'u4',a:'Export',e:'Leads CSV, filter: Grade A and B, 7 rows',ip:'103.88.x.x'},
+{t:dAgo(0,9,12),u:'u1',a:'Sign-in',e:'Google (farid@jouleslabs.com)',ip:'103.88.x.x'},
+{t:dAgo(0,9,5),u:'u1',a:'Rule set draft created',e:'1.1 (copied from 1.0)',ip:'103.88.x.x'},
+{t:dAgo(1,18,3),u:null,a:'Failed sign-in',e:'Refused: someone@gmail.com is not a jouleslabs.com account',ip:'37.111.x.x'},
+{t:dAgo(2,11,20),u:'u1',a:'Permission changed',e:'Officer: "Regenerate or resend a report" set to Assigned',ip:'103.88.x.x'},
+{t:dAgo(2,11,15),u:'u1',a:'User deactivated',e:'sabbir@jouleslabs.com (sessions ended)',ip:'103.88.x.x'},
+{t:dAgo(3,16,20),u:'u1',a:'Rule set published',e:'1.0: Launch questionnaire',ip:'103.88.x.x'},
+{t:dAgo(3,15,0),u:'u1',a:'Setting changed',e:'Timetics onsite URL updated',ip:'103.88.x.x'}];
+
+// ---------- state ----------
+let S={signed:false,role:'Admin',route:'dash',arg:null,lf:{q:'',g:'',st:'',ow:'',src:'',rs:'',over:false,sort:'sub',dir:-1,sel:[]},tab:'assess',rtab:'q',rq:0,rsv:'1.1',stab:'general',tpl:'report',period:30};
+const me=()=>USERS.find(u=>u.id===AS_USER[S.role]);
+const can=(k,lead)=>{const v=ROLES[S.role]?.[k];if(v==='assigned')return lead?lead.owner===me().id:true;if(v==='all')return true;return !!v&&v!=='view'};
+const canView=k=>!!ROLES[S.role]?.[k];
+const myLeads=()=>ROLES[S.role].leads==='assigned'?LEADS.filter(l=>l.owner===me().id):LEADS;
+const toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600)};
+const audit=(a,e)=>AUDIT.unshift({t:new Date(),u:me().id,a,e,ip:'103.88.x.x'});
+const go=(r,arg)=>{location.hash=r+(arg?'/'+arg:'')};
+function modal(html,onMount){const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="mod" role="dialog" aria-modal="true">${html}</div>`;document.body.appendChild(o);
+  const close=()=>o.remove();o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-close]'))close()});onMount&&onMount(o.querySelector('.mod'),close);const f=o.querySelector('input,select,textarea,button');f&&f.focus()}
+
+// ---------- shell ----------
+const NAV=[['dash','Dashboard',ic.dash,'dash'],['leads','Leads',ic.leads,'leads'],['pipeline','Pipeline',ic.pipe,'leads'],['followups','Follow-ups',ic.fu,'leads'],
+['rulesets','Rule sets',ic.rules,'rules'],['users','Users & roles',ic.users,'users'],['settings','Settings',ic.set,'tpl'],['audit','Audit log',ic.audit,'users']];
+function shell(body){
+  const nav=NAV.filter(n=>canView(n[3]));
+  const due=myLeads().filter(l=>l.fu&&dayDiff(l.fu.due)<=0).length;
+  return `<div class="app"><aside class="side"><div class="logo"><div class="mark"><i></i><i></i></div><div>JoulesLabs<small>AI READINESS ADMIN</small></div></div>
+  <nav class="nav">${nav.map(n=>`<a href="#${n[0]}" class="${S.route===n[0]||(S.route==='lead'&&n[0]==='leads')||(S.route==='ruleset'&&n[0]==='rulesets')?'on':''}">${n[2]}${n[1]}${n[0]==='followups'&&due?`<span class="cnt">${due}</span>`:''}</a>`).join('')}</nav>
+  <div class="foot">Prototype with sample data. No backend: changes reset on reload.<br><a href="#" id="signout" style="color:#C7D3EE">Sign out</a></div></aside>
+  <div class="main"><header class="top"><span class="proto">PROTOTYPE</span><span class="sp"></span>
+  <label class="role"><span class="l">View as role</span><select id="roleSel">${Object.keys(ROLES).map(r=>`<option ${r===S.role?'selected':''}>${r}</option>`).join('')}</select></label>
+  <div class="row who" style="gap:8px"><div class="av">${initials(me().name)}</div><div class="sm"><b>${esc(me().name)}</b><div class="xs mut">${esc(S.role)}</div></div></div></header>
+  <main class="content">${body}</main></div></div>
+  <nav class="bnav">${nav.filter(n=>['dash','leads','pipeline','followups','settings'].includes(n[0])||(!canView('tpl')&&n[0]==='rulesets')).slice(0,5).map(n=>`<a href="#${n[0]}" class="${S.route===n[0]||(S.route==='lead'&&n[0]==='leads')?'on':''}">${n[2]}${n[1].split(' ')[0]}</a>`).join('')}</nav>`;
+}
+
+// ---------- sign-in ----------
+function vSignin(){return `<div class="signin"><div class="card"><div class="row" style="justify-content:center;margin-bottom:18px"><div class="mark"><i></i><i></i></div><b style="font-size:18px">JoulesLabs</b></div>
+<h1 style="font-size:22px">AI Readiness Admin</h1><p class="mut" style="margin:6px 0 24px">Sign in with your JoulesLabs Google account.</p>
+<button class="gbtn" id="gsign"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>
+<div id="serr" class="sm" style="color:var(--err);min-height:20px;margin-top:12px"></div>
+<p class="xs mut" style="margin:6px 0 0">Only jouleslabs.com accounts with an active user record can sign in (AUTH-01, AUTH-02).<br><a href="#" id="gbad">Demo: try a gmail.com account</a> · <a href="#" id="pw">Email and password + 2FA</a></p></div></div>`}
+
+// ---------- dashboard ----------
+function vDash(){
+  const L=myLeads().filter(l=>dayDiff(l.sub)>=-S.period);
+  const started=Math.round(L.length*1.55)+3,comp=L.length,over=myLeads().filter(l=>l.fu&&dayDiff(l.fu.due)<0).length,today=myLeads().filter(l=>l.fu&&dayDiff(l.fu.due)===0).length;
+  const byG=['A','B','C','D'].map(g=>L.filter(l=>l.g===g).length);
+  const GC={A:'#0054B8',B:'#002BDC',C:'#FEB909',D:'#D4F0FC'};
+  const weeks=[3,2,1,0].map(w=>({lbl:w?w+'w ago':'This week',g:['A','B','C','D'].map(g=>L.filter(l=>l.g===g&&Math.floor(-dayDiff(l.sub)/7)===w).length)}));
+  const mx=Math.max(1,...weeks.map(w=>w.g.reduce((a,b)=>a+b,0)));
+  const pipe=STATUSES.map(s=>({s,n:myLeads().filter(l=>l.status===s.k).length}));const pm=Math.max(1,...pipe.map(p=>p.n));
+  const avg=AREAS.map((a,k)=>{const v=L.length?L.reduce((t,l)=>t+l.ar[k].pc,0)/L.length:0;return{a,v,mx:L[0]?L[0].ar[k].mx:0}});
+  const src={};L.forEach(l=>src[l.src]=(src[l.src]||0)+1);const sm=Math.max(1,...Object.values(src));
+  const mine=LEADS.filter(l=>l.owner===me().id);
+  const myFu=mine.filter(l=>l.fu&&dayDiff(l.fu.due)<=0);
+  return `<div class="ph"><div><h1>Dashboard</h1><p class="mut">${ROLES[S.role].dash==='assigned'?'Your assigned leads':'All leads'} · sample data</p></div>
+  <select class="inp" id="period" style="width:auto">${[[7,'Last 7 days'],[30,'Last 30 days'],[90,'Last 90 days']].map(p=>`<option value="${p[0]}" ${S.period===p[0]?'selected':''}>${p[1]}</option>`).join('')}</select></div>
+  <div class="grid g4">
+   <div class="card kpi"><div class="sm mut">Assessments started</div><div class="v">${started}</div><div class="d">Q1 answered</div></div>
+   <div class="card kpi"><div class="sm mut">Completed</div><div class="v">${comp}</div><div class="d">Completion rate ${Math.round(comp/started*100)}% (goal 60%)</div></div>
+   <div class="card kpi"><div class="sm mut">New leads by grade</div><div class="row" style="margin-top:8px;gap:6px">${['A','B','C','D'].map((g,i)=>`<span class="gr ${g}">${g}</span><b style="margin-right:6px">${byG[i]}</b>`).join('')}</div></div>
+   <div class="card kpi"><div class="sm mut">Follow-ups</div><div class="v">${today} <span class="sm mut" style="font-weight:600">due today</span></div><div class="d"><span class="tag over">${over} overdue</span></div></div>
+  </div>
+  <div class="grid g21" style="margin-top:16px">
+   <div class="card"><h2>Leads per week by grade</h2><div class="vb">${weeks.map(w=>{const t=w.g.reduce((a,b)=>a+b,0);return `<div class="c"><b class="xs">${t}</b><div class="s" style="height:${t/mx*130}px">${w.g.map((n,i)=>n?`<i style="display:block;height:${n/t*100}%;background:${GC['ABCD'[i]]}" title="Grade ${'ABCD'[i]}: ${n}"></i>`:'').join('')}</div><span class="xs mut">${w.lbl}</span></div>`}).join('')}</div>
+    <div class="legend">${'ABCD'.split('').map(g=>`<span><i style="background:${GC[g]};${g==='D'?'border:1px solid #9cc':''}"></i>Grade ${g}</span>`).join('')}</div></div>
+   <div class="card"><h2>My work</h2><p class="sm mut" style="margin:-6px 0 10px">${esc(me().name)}</p>
+    <div class="sb sm"><span>My new leads</span><b>${mine.filter(l=>l.status==='new').length}</b></div><hr style="border:0;border-top:1px solid var(--line)">
+    <div class="sb sm"><span>Due today</span><b>${mine.filter(l=>l.fu&&dayDiff(l.fu.due)===0).length}</b></div><hr style="border:0;border-top:1px solid var(--line)">
+    <div class="sb sm"><span>Overdue</span><b style="color:var(--err)">${mine.filter(l=>l.fu&&dayDiff(l.fu.due)<0).length}</b></div>
+    <div style="margin-top:12px">${myFu.slice(0,4).map(l=>`<a href="#lead/${l.id}" class="row sm" style="text-decoration:none;color:inherit;padding:6px 0"><span class="gr ${l.g}">${l.g}</span><span style="flex:1">${esc(l.co)}<br><span class="xs mut">${esc(l.fu.type)} · ${fmtD(l.fu.due)}</span></span>${dayDiff(l.fu.due)<0?'<span class="tag over">Overdue</span>':'<span class="tag today">Today</span>'}</a>`).join('')||'<p class="sm mut">Nothing due. Well done.</p>'}</div></div>
+  </div>
+  <div class="grid g3" style="margin-top:16px">
+   <div class="card"><h2>Pipeline by status</h2>${pipe.map(p=>`<div class="hb"><span>${esc(p.s.n)}</span><div class="bar"><i style="width:${p.n/pm*100}%;background:${p.s.c}"></i></div><b>${p.n}</b></div>`).join('')}</div>
+   <div class="card"><h2>Average score by area</h2>${avg.map(a=>`<div class="hb"><span>${esc(a.a)}</span><div class="bar"><i style="width:${a.v*100}%"></i></div><b>${Math.round(a.v*100)}%</b></div>`).join('')}<p class="xs mut">Strong ≥ 75% · Developing 50–74% · Early &lt; 50%</p></div>
+   <div class="card"><h2>Leads by source (UTM)</h2>${Object.entries(src).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<div class="hb"><span>${esc(k)}</span><div class="bar"><i style="width:${n/sm*100}%;background:var(--sky)"></i></div><b>${n}</b></div>`).join('')}</div>
+  </div>`}
+
+// ---------- leads ----------
+function filtered(){const f=S.lf;let L=myLeads().filter(l=>{
+  if(f.q&&!(l.co+' '+l.nm+' '+l.em+' '+l.ph).toLowerCase().includes(f.q.toLowerCase()))return false;
+  if(f.g&&l.g!==f.g)return false;if(f.st&&l.status!==f.st)return false;if(f.ow&&(l.owner||'none')!==f.ow)return false;
+  if(f.src&&l.src!==f.src)return false;if(f.rs&&l.rs!==f.rs)return false;if(f.over&&!(l.fu&&dayDiff(l.fu.due)<0))return false;return true});
+  const key={co:l=>l.co,nm:l=>l.nm,total:l=>l.total,g:l=>l.g,status:l=>STATUSES.indexOf(stOf(l.status)),owner:l=>uName(l.owner),fu:l=>l.fu?+l.fu.due:9e15,src:l=>l.src,sub:l=>+l.sub}[f.sort];
+  return L.sort((a,b)=>{const x=key(a),y=key(b);return (x>y?1:x<y?-1:0)*f.dir})}
+const fuCell=l=>!l.fu?'<span class="mut">None</span>':`${fmtD(l.fu.due)} ${dayDiff(l.fu.due)<0?'<span class="tag over">Overdue</span>':dayDiff(l.fu.due)===0?'<span class="tag today">Today</span>':''}`;
+function vLeads(){const f=S.lf,L=filtered(),sel=f.sel.filter(id=>L.some(l=>l.id===id));
+  const th=(k,n)=>`<th class="s" data-sort="${k}">${n}${f.sort===k?(f.dir>0?' ▲':' ▼'):''}</th>`;
+  return `<div class="ph"><div><h1>Leads</h1><p class="mut">${L.length} of ${myLeads().length} leads${ROLES[S.role].leads==='assigned'?' assigned to you':''}</p></div>
+  <div class="row"><button class="b sec" id="saveview">Save view</button><button class="b sec ${can('export')?'':'dis'}" id="export" ${can('export')?'':'disabled title="No permission"'}>${ic.dl}Export</button></div></div>
+  <div class="row" style="margin-bottom:10px">${[['New, not contacted',{st:'new'}],['Follow-up overdue',{over:true}],['My leads',{ow:me().id}]].map((v,i)=>`<button class="chip" data-view="${i}">${v[0]}</button>`).join('')}</div>
+  <div class="filters">
+   <input class="inp q" id="fq" placeholder="Search company, name, email or phone" value="${esc(f.q)}">
+   <select class="inp" data-f="g"><option value="">All grades</option>${'ABCD'.split('').map(g=>`<option ${f.g===g?'selected':''}>${g}</option>`).join('')}</select>
+   <select class="inp" data-f="st"><option value="">All statuses</option>${STATUSES.map(s=>`<option value="${s.k}" ${f.st===s.k?'selected':''}>${s.n}</option>`).join('')}</select>
+   <select class="inp" data-f="ow"><option value="">All owners</option><option value="none" ${f.ow==='none'?'selected':''}>Unassigned</option>${USERS.filter(u=>u.active&&['Officer','Sales Manager'].includes(u.role)).map(u=>`<option value="${u.id}" ${f.ow===u.id?'selected':''}>${u.name}</option>`).join('')}</select>
+   <select class="inp" data-f="src"><option value="">All sources</option>${SRC.map(s=>`<option ${f.src===s?'selected':''}>${s}</option>`).join('')}</select>
+   <select class="inp" data-f="rs"><option value="">All rule sets</option>${RULESETS.filter(r=>r.status!=='draft').map(r=>`<option ${f.rs===r.v?'selected':''}>${r.v}</option>`).join('')}</select>
+   <label class="chip ${f.over?'on':''}"><input type="checkbox" id="fover" ${f.over?'checked':''} style="display:none">Overdue only</label>
+   <button class="b ghost" id="fclear">Clear</button></div>
+  ${sel.length?`<div class="note row" style="margin-bottom:12px"><b>${sel.length} selected</b>
+    <select class="inp" id="bassign" style="width:auto" ${can('assign')?'':'disabled'}><option value="">Assign owner…</option>${USERS.filter(u=>u.active&&['Officer','Sales Manager'].includes(u.role)).map(u=>`<option value="${u.id}">${u.name}</option>`).join('')}</select>
+    <select class="inp" id="bstatus" style="width:auto" ${can('edit')?'':'disabled'}><option value="">Change status…</option>${STATUSES.filter(s=>s.k!=='lost').map(s=>`<option value="${s.k}">${s.n}</option>`).join('')}</select>
+    <button class="b sec ${can('export')?'':'dis'}" id="bexport" ${can('export')?'':'disabled'}>Export selected</button></div>`:''}
+  <div class="card ltable" style="padding:0"><div class="tw"><table><thead><tr><th><input type="checkbox" id="selall" aria-label="Select all"></th>${th('co','Company')}${th('nm','Contact')}${th('total','Score')}${th('g','Grade')}${th('status','Status')}${th('owner','Owner')}${th('fu','Next follow-up')}${th('src','Source')}${th('sub','Submitted')}</tr></thead>
+  <tbody>${L.map(l=>`<tr class="click" data-lead="${l.id}"><td><input type="checkbox" class="rsel" data-id="${l.id}" ${sel.includes(l.id)?'checked':''} aria-label="Select ${esc(l.co)}"></td><td><b>${esc(l.co)}</b><div class="xs mut">${esc(l.size)} people · ${l.id}</div></td><td>${esc(l.nm)}<div class="xs mut">${esc(l.ds)}</div></td><td><b>${l.total}</b><span class="mut">/60</span></td><td><span class="gr ${l.g}">${l.g}</span></td><td>${stTag(l.status)}</td><td>${l.owner?esc(uName(l.owner)):'<span class="tag">Unassigned</span>'}</td><td class="sm">${fuCell(l)}</td><td class="xs mut">${esc(l.src)}</td><td class="sm">${fmtD(l.sub)}</td></tr>`).join('')||`<tr><td colspan="10" class="empty">No leads match these filters.</td></tr>`}</tbody></table></div>
+  <div class="sb sm mut" style="padding:12px 16px"><span>Rows per page <select class="inp" style="width:auto;min-height:32px;padding:0 8px"><option>25</option><option>50</option><option>100</option></select></span><span>Page 1 of 1</span></div></div>
+  <div class="mcards">${L.map(l=>`<a href="#lead/${l.id}" class="card" style="text-decoration:none;color:inherit;padding:14px"><div class="sb"><b>${esc(l.co)}</b><span class="gr ${l.g}">${l.g}</span></div><div class="sm mut">${esc(l.nm)} · ${l.total}/60</div><div class="sb" style="margin-top:8px">${stTag(l.status)}<span class="xs">${l.fu?fmtD(l.fu.due):''} ${l.fu&&dayDiff(l.fu.due)<0?'<span class="tag over">Overdue</span>':''}</span></div></a>`).join('')}</div>`}
+
+// ---------- pipeline ----------
+function vPipe(){const L=myLeads();return `<div class="ph"><div><h1>Pipeline</h1><p class="mut">Drag a card to change its status. Statuses can be renamed, reordered, added or hidden in Settings.</p></div><a class="b sec" href="#leads">List view</a></div>
+<div class="kan">${STATUSES.map(s=>{const c=L.filter(l=>l.status===s.k);return `<div class="col" data-col="${s.k}"><h3><span class="st" style="--c:${s.c};background:none;padding:0">${esc(s.n)}</span><span class="mut">${c.length}</span></h3>
+${c.map(l=>`<div class="kc" draggable="${can('edit',l)}" data-card="${l.id}"><div class="t"><span>${esc(l.co)}</span><span class="gr ${l.g}">${l.g}</span></div><div class="xs mut">${l.total}/60 · ${l.owner?esc(uName(l.owner)):'Unassigned'}</div>${l.fu?`<div class="xs" style="margin-top:6px">${ic.cal.replace('<svg','<svg width="12" height="12" style="vertical-align:-2px"')} ${fmtD(l.fu.due)} ${dayDiff(l.fu.due)<0?'<span class="tag over">Overdue</span>':''}</div>`:''}${l.lost?`<div class="xs mut" style="margin-top:4px">Reason: ${esc(l.lost)}</div>`:''}</div>`).join('')}</div>`}).join('')}</div>`}
+function setStatus(l,k,reason){const from=stOf(l.status).n;l.status=k;if(k==='lost')l.lost=reason;else l.lost=null;
+  l.tl.unshift({t:new Date(),ty:'status',u:me().id,x:`Status changed: ${from} → ${stOf(k).n}${reason?' (reason: '+reason+')':''}`});toast(`${l.co}: ${stOf(k).n}`)}
+function askLost(l,done){modal(`<h2>Mark as Lost</h2><p class="sm mut">A reason is required.</p><label class="fld">Reason<select id="lr">${LOST.map(x=>`<option>${x}</option>`).join('')}</select></label>
+<div class="acts"><button class="b sec" data-close>Cancel</button><button class="b pri" id="lok">Mark as Lost</button></div>`,(m,close)=>{m.querySelector('#lok').onclick=()=>{setStatus(l,'lost',m.querySelector('#lr').value);close();done()}})}
+
+// ---------- lead detail ----------
+function vLead(){const l=LEADS.find(x=>x.id===S.arg);if(!l)return '<div class="empty">Lead not found.</div>';
+  if(ROLES[S.role].leads==='assigned'&&l.owner!==me().id)return `<div class="card empty">${ic.lock.replace('<svg','<svg width="28" height="28"')}<p>This lead is not assigned to you. Officers see assigned leads only.</p><a class="b sec" href="#leads">Back to leads</a></div>`;
+  const ed=can('edit',l);const rs=RULESETS.find(r=>r.v===l.rs).def;
+  const tabs=[['assess','Assessment'],['tl','Timeline'],['notes','Notes and follow-ups'],['report','Report']];
+  let body='';
+  if(S.tab==='assess'){body=`<div class="grid g2w"><div class="card"><div class="sb"><h2 style="margin:0">Answers</h2><span class="tag">Rule set ${l.rs}</span></div>
+   <table style="margin-top:10px"><thead><tr><th>#</th><th>Question and answer</th><th style="text-align:right">Points</th></tr></thead><tbody>
+   <tr><td class="mut">1</td><td><div class="xs mut">Company name and business</div>${esc(l.co)}: ${esc(l.bd)}</td><td></td></tr>
+   ${rs.Q.map((q,i)=>{const v=l.a[i];const txt=q.m?v.map(k=>q.o[k-1]).join('; '):q.o[v-1];return `<tr><td class="mut">${q.n}</td><td><div class="xs mut">${esc(q.t)}</div>${esc(txt)}${q.m?` <span class="xs mut">(${v.length} ticked)</span>`:''}</td><td style="text-align:right"><b>${l.r.s[i]}</b></td></tr>`}).join('')}
+   <tr><td class="mut">17</td><td><div class="xs mut">First priority</div>${esc(l.pr)}</td><td></td></tr>
+   <tr><td></td><td><b>Total</b></td><td style="text-align:right"><b>${l.total}/60</b></td></tr></tbody></table></div>
+   <div style="display:grid;gap:16px;align-content:start"><div class="card"><h2>Areas</h2>${l.ar.map(a=>`<div style="margin-bottom:12px"><div class="sb sm"><b>${esc(a.n)}</b><span>${a.s}/${a.mx} <span class="tag ${a.rating}">${a.rating}</span></span></div><div class="bar" style="margin-top:6px"><i style="width:${a.pc*100}%"></i></div></div>`).join('')}
+   <div class="sm" style="margin-top:6px"><b>Strongest area:</b> ${esc(l.best.n)}<br><b>Area to focus on:</b> ${esc(l.foc.n)}</div></div>
+   <div class="card"><h2>Source</h2><div class="sm">UTM: ${esc(l.src)}<br>Page: ai-readiness.jouleslabs.com<br>Consent: Yes, ${fmtDT(l.sub)} (wording v1)</div></div></div></div>`}
+  if(S.tab==='tl'){body=`<div class="card"><ul class="tl">${l.tl.map(e=>`<li><span class="ic">${{submit:ic.doc,email:ic.mail,assign:ic.user,status:ic.flag,book:ic.cal,note:ic.note,fu:ic.fu,report:ic.doc,click:ic.cal}[e.ty]||ic.flag}</span><div><div>${esc(e.x)}</div><div class="xs mut">${fmtDT(e.t)} · ${e.u?esc(uName(e.u)):'System'}</div></div></li>`).join('')}</ul></div>`}
+  if(S.tab==='notes'){const ns=[...l.notes].sort((a,b)=>(b.pin-a.pin)||(b.t-a.t));body=`<div class="grid g2"><div class="card"><h2>Notes</h2>
+   ${ed?`<label class="fld">Add a note <textarea id="nbody" rows="3" placeholder="Rich text in the real build: bold, lists, links. Type @name to mention a colleague."></textarea></label><div class="row" style="margin:8px 0 16px"><button class="b pri" id="addnote">Add note</button><span class="xs mut">Editable by the author for 24 hours, then locked.</span></div>`:''}
+   ${ns.map(n=>`<div style="border-top:1px solid var(--line);padding:10px 0"><div class="sb xs mut"><span><b style="color:var(--ink)">${esc(uName(n.u))}</b> · ${fmtDT(n.t)} ${(new Date()-n.t)>864e5?' · '+ic.lock.replace('<svg','<svg width="11" height="11" style="vertical-align:-1px"')+' locked':''}</span>${n.pin?'<span class="tag" style="background:var(--ice)">Pinned</span>':''}</div><div style="margin-top:4px">${esc(n.b)}</div></div>`).join('')||'<p class="sm mut">No notes yet.</p>'}</div>
+   <div class="card"><h2>Follow-ups</h2>${l.fu?`<div class="note"><div class="sb"><b>${esc(l.fu.type)}: ${esc(l.fu.desc)}</b>${dayDiff(l.fu.due)<0?'<span class="tag over">Overdue</span>':dayDiff(l.fu.due)===0?'<span class="tag today">Today</span>':''}</div><div class="sm">Due ${fmtD(l.fu.due)} · ${esc(uName(l.fu.who))}</div>${ed?'<button class="b sec" id="fudone" style="margin-top:10px">'+ic.check+'Mark done</button>':''}</div>`:'<p class="sm mut">No open follow-up.</p>'}
+   ${ed?`<h3 style="margin-top:18px">New follow-up</h3><div class="grid g2"><label class="fld">Due<input type="date" id="fdate" value="2026-12-15"></label><label class="fld">Type<select id="ftype"><option>Call</option><option>Email</option><option>Meeting</option><option>Other</option></select></label></div>
+   <label class="fld" style="margin-top:10px">Description<input id="fdesc" placeholder="For example: confirm onsite date"></label><button class="b pri" id="addfu" style="margin-top:12px">Add follow-up</button>`:''}</div></div>`}
+  if(S.tab==='report'){const LTk=rs.LT[LV.findIndex(x=>x.g===l.g)];const meet=SETTINGS.map[l.g]==='onsite'?'Book my onsite assessment':'Book a discovery call';
+   body=`<div class="grid g2w"><div class="rep"><div class="hd"><b style="font-size:15px">AI Readiness Report</b><div style="color:var(--ice)">Technology &amp; Automation Pre-Screening</div></div><div class="bd">
+   <div class="mut">Prepared for ${esc(l.co)} · ${esc(l.nm)}, ${esc(l.ds)} · ${fmtD(l.sub)}</div>
+   <div class="sc" style="margin-top:10px"><div class="box">${l.total} / 60</div><div><b style="font-size:15px">${esc(l.lv)}</b><div>${esc(LTk.m)}</div></div></div>
+   <div class="lv">${LV.slice().reverse().map(x=>`<div class="${x.g===l.g?'on':''}">${x.l}<br><span style="font-weight:normal">${x.r}</span></div>`).join('')}</div>
+   ${l.ar.map(a=>`<div style="margin-bottom:8px"><b>${esc(a.n)}</b> ${a.s}/${a.mx} · ${a.rating}<div class="bar" style="height:6px;margin:4px 0"><i style="width:${a.pc*100}%"></i></div><div class="mut">${esc(rs.MSG[a.n][a.b])}</div></div>`).join('')}
+   <div style="margin-top:8px"><b>Strongest area:</b> ${esc(l.best.n)} · <b>Area to focus on:</b> ${esc(l.foc.n)}<br><b>Your first priority:</b> ${esc(l.pr)}</div>
+   <div class="note" style="margin-top:10px"><b>Recommended next step:</b> ${esc(LTk.n)} <span class="b cta" style="min-height:28px;font-size:12px;margin-left:6px">${meet}</span></div>
+   <div class="mut" style="margin-top:10px;font-size:10px">This report is based on your answers to 18 questions and gives an indicative view of readiness. It is an initial screening, not a detailed technical audit. jouleslabs.com · hello@jouleslabs.com</div></div></div>
+   <div class="card" style="align-self:start"><h2>Report status</h2><p class="sm">${{sent:'<span class="tag published">Sent</span> Generated and emailed 2 minutes after submission.',review:'<span class="tag draft">Waiting for review</span> "Review reports before sending" is on.',failed:'<span class="tag over">Report not sent</span> Sending failed 3 times. The notification list was alerted.'}[l.report]}</p>
+   <p class="xs mut">JoulesLabs_AI_Readiness_Report_${esc(l.co.replace(/\s+/g,''))}_${l.sub.toISOString().slice(0,10)}.pdf</p>
+   <div class="row"><button class="b sec" data-rep="dl">${ic.dl}Download</button>${can('report',l)?`<button class="b sec" data-rep="regen">Regenerate</button><button class="b pri" data-rep="resend">${l.report==='review'?'Approve and send':'Resend'}</button>`:''}</div>
+   <p class="xs mut" style="margin-top:12px">The report never shows the internal decision, status, owner, notes, prices or points per option.</p></div></div>`}
+  const owners=USERS.filter(u=>u.active&&['Officer','Sales Manager'].includes(u.role));
+  return `<a href="#leads" class="b ghost" style="margin:-8px 0 8px -8px">${ic.back}Leads</a>
+  <div class="card" style="margin-bottom:16px"><div class="sb" style="align-items:flex-start;flex-wrap:wrap"><div class="row" style="align-items:flex-start"><span class="gr ${l.g}" style="width:44px;height:44px;font-size:18px;border-radius:12px">${l.g}</span><div><h1>${esc(l.co)}</h1><div class="mut">${esc(l.nm)} · ${esc(l.ds)} · ${l.id}</div>
+  <div class="row sm" style="margin-top:6px;gap:14px"><a href="tel:${esc(l.ph)}">${ic.phone.replace('<svg','<svg width="14" height="14" style="vertical-align:-2px"')} ${esc(l.ph)}</a><a href="mailto:${esc(l.em)}">${ic.mail.replace('<svg','<svg width="14" height="14" style="vertical-align:-2px"')} ${esc(l.em)}</a><a href="#" onclick="return false">${esc(l.ws)}</a></div></div></div>
+  <div style="text-align:right"><div style="font-size:30px;font-weight:800;line-height:1">${l.total}<span class="mut" style="font-size:16px">/60</span></div><div class="sm"><b>${esc(l.lv)}</b></div></div></div>
+  <div class="row" style="margin-top:14px"><label class="fld" style="min-width:200px">Status<select id="lstatus" ${ed?'':'disabled'}>${STATUSES.map(s=>`<option value="${s.k}" ${l.status===s.k?'selected':''}>${s.n}</option>`).join('')}</select></label>
+  <label class="fld" style="min-width:200px">Owner<select id="lowner" ${can('assign')?'':'disabled'}><option value="">Unassigned</option>${owners.map(u=>`<option value="${u.id}" ${l.owner===u.id?'selected':''}>${u.name}</option>`).join('')}</select></label>
+  <div class="fld"><span>Next follow-up</span><div style="min-height:40px;display:flex;align-items:center" class="sm">${fuCell(l)}</div></div>
+  <span style="flex:1"></span>${can('delete')?'<button class="b dng" id="anon">Anonymize</button>':''}</div>
+  ${can('internal')?`<div class="internal" style="margin-top:14px">${ic.lock.replace('<svg','<svg width="20" height="20" style="flex:none;color:#7A5A00"')}<div><b class="lbl">Internal, never share with the client</b><b>${esc(l.internal)}</b></div></div>`:''}</div>
+  <div class="tabs" role="tablist">${tabs.map(t=>`<button role="tab" data-tab="${t[0]}" class="${S.tab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div>${body}`}
+
+// ---------- follow-ups ----------
+function vFu(){const L=myLeads().filter(l=>l.fu);const grp=[['Overdue',l=>dayDiff(l.fu.due)<0],['Due today',l=>dayDiff(l.fu.due)===0],['Upcoming',l=>dayDiff(l.fu.due)>0]];
+ return `<div class="ph"><div><h1>Follow-ups</h1><p class="mut">Daily digest emailed at 09:00 Dhaka time. First follow-up is created automatically by grade (A ${SETTINGS.fuDays.A}, B ${SETTINGS.fuDays.B}, C ${SETTINGS.fuDays.C}, D ${SETTINGS.fuDays.D} working days).</p></div></div>
+ ${grp.map(([n,fn])=>{const g=L.filter(fn).sort((a,b)=>a.fu.due-b.fu.due);return `<h2 style="margin-top:18px">${n} <span class="mut">${g.length}</span></h2><div class="card" style="padding:0">${g.map(l=>`<div class="sb" style="padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap"><a href="#lead/${l.id}" class="row" style="text-decoration:none;color:inherit"><span class="gr ${l.g}">${l.g}</span><span><b>${esc(l.co)}</b><br><span class="sm mut">${esc(l.fu.type)}: ${esc(l.fu.desc)} · ${esc(uName(l.fu.who))}</span></span></a><span class="row sm">${fmtD(l.fu.due)} ${n==='Overdue'?'<span class="tag over">Overdue</span>':''}${can('edit',l)?`<button class="b sec" data-fudone="${l.id}">${ic.check}Done</button>`:''}</span></div>`).join('')||'<div class="empty">None</div>'}</div>`}).join('')}`}
+function doneFu(l,close){modal(`<h2>Mark follow-up done</h2><p class="sm mut">${esc(l.co)}: ${esc(l.fu.type)}, ${esc(l.fu.desc)}</p><label class="fld">Outcome<textarea id="fo" rows="3" placeholder="For example: onsite date agreed for 22 Dec"></textarea></label>
+<label class="fld" style="margin-top:10px">Next follow-up (optional)<input type="date" id="fn"></label><div class="acts"><button class="b sec" data-close>Cancel</button><button class="b pri" id="fok">Save</button></div>`,(m,c)=>{m.querySelector('#fok').onclick=()=>{
+ l.tl.unshift({t:new Date(),ty:'fu',u:me().id,x:`Follow-up done (${l.fu.type}): ${m.querySelector('#fo').value||'no outcome noted'}`});const nd=m.querySelector('#fn').value;
+ l.fu=nd?{due:new Date(nd+'T10:00:00+06:00'),type:'Call',who:l.owner||me().id,desc:'Follow up'}:null;c();toast('Follow-up marked done');render()}})}
+
+// ---------- rule sets ----------
+function vRules(){const ed=can('rules');return `<div class="ph"><div><h1>Rule sets</h1><p class="mut">One complete, versioned definition of the questionnaire and scoring. Exactly one version is live. Leads keep the version they answered.</p></div>
+ ${ed?'<button class="b pri" id="newdraft">'+ic.plus+'New draft from live</button>':''}</div>
+ <div class="row sm" style="margin-bottom:14px;gap:16px"><span><span class="tag draft">Draft</span> editable, not visible to visitors</span><span><span class="tag published">Published</span> live, locked</span><span><span class="tag retired">Retired</span> kept forever for old leads</span></div>
+ <div class="card" style="padding:0"><div class="tw"><table><thead><tr><th>Version</th><th>Status</th><th>Change note</th><th>Leads</th><th>By</th><th>Date</th><th></th></tr></thead><tbody>
+ ${RULESETS.slice().reverse().map(r=>`<tr class="click" data-rs="${r.v}"><td><b>${r.v}</b></td><td><span class="tag ${r.status}">${r.status[0].toUpperCase()+r.status.slice(1)}${r.status==='published'?' (live)':''}</span></td><td class="sm">${esc(r.note)||'<span class="mut">Required when publishing</span>'}</td><td>${LEADS.filter(l=>l.rs===r.v).length}</td><td class="sm">${esc(uName(r.by))}</td><td class="sm">${fmtD(r.at)}</td><td class="row" style="justify-content:flex-end">${r.status==='retired'&&can('publish')?`<button class="b sec" data-rollback="${r.v}">Re-publish as new version</button>`:''}<button class="b ghost">${r.status==='draft'&&ed?'Edit':'Open'}</button></td></tr>`).join('')}</tbody></table></div></div>
+ <p class="sm mut" style="margin-top:12px">Single source of truth: after publishing, export the rule set (JSON) and scoring table (Excel) so the scoring sheet stays identical (RUL-10).</p>`}
+const live=()=>RULESETS.find(r=>r.status==='published');
+function runTests(d){
+ const sc=(ans)=>{const s=d.Q.map((q,i)=>ptsQ(q,ans[i]));const total=s.reduce((a,b)=>a+b,0);const ar=d.AREAS.map((n,k)=>{const idx=d.Q.map((q,i)=>q.a===k?i:-1).filter(i=>i>=0);const v=idx.reduce((t,i)=>t+s[i],0),mx=idx.length*4;return{n,s:v,mx,r:v/mx>=.75?'Strong':v/mx>=.5?'Developing':'Early'}});return{s,total,ok:s.every(x=>x>0),g:(d.LV.find(l=>total>=l.min)||d.LV[3]).g,ar}};
+ const T1=[5,[1,2,3,4,5,6,7],5,[1,2,3,4,5,6],1,[1,2,3],1,1,3,[1,2,3],1,1,1,4,1],T2=[1,[1],1,[9],4,[10],6,4,5,[9],4,4,5,1,6],T3=[4,[1,2,3,7],3,[1,2,8],2,[1,3],1,2,2,[1,7],2,2,3,3,5];
+ const r1=sc(T1),r2=sc(T2),r3=sc(T3),t4=T1.slice();t4[5]=[1,2,3,4];const r4=sc(t4);const t5=T1.slice();t5[3]=[1,9];const r5=sc(t5);
+ const gr=t=>(d.LV.find(l=>t>=l.min)||d.LV[3]).g;const band=p=>p>=.75?'Strong':p>=.5?'Developing':'Early';
+ return [
+ ['T1 Maximum','60/60, Grade A, all Strong',`${r1.total}/60, Grade ${r1.g}`,r1.total===60&&r1.g==='A'&&r1.ar.every(a=>a.r==='Strong')],
+ ['T2 Minimum','15/60, Grade D, all Early',`${r2.total}/60, Grade ${r2.g}`,r2.total===15&&r2.g==='D'&&r2.ar.every(a=>a.r==='Early')],
+ ['T3 Mid','43/60, Grade B; 5/8, 7/12, 10/12, 12/16, 9/12',`${r3.total}/60, Grade ${r3.g}; ${r3.ar.map(a=>a.s+'/'+a.mx).join(', ')}`,r3.total===43&&r3.g==='B'&&r3.ar.map(a=>a.s).join()==='5,7,10,12,9'],
+ ['T4 Too many','Rejected: Q7 invalid',r4.ok?'Accepted':'Rejected: Q7 = 0 points',!r4.ok&&r4.s[5]===0],
+ ['T5 Exclusive mixed','Rejected: Q5 invalid',r5.ok?'Accepted':'Rejected: Q5 = 0 points',!r5.ok&&r5.s[3]===0],
+ ['T6 Boundaries','29 D, 30 C, 39 C, 40 B, 49 B, 50 A',[29,30,39,40,49,50].map(t=>t+' '+gr(t)).join(', '),[29,30,39,40,49,50].map(gr).join('')==='DCCBBA'],
+ ['T7 Area boundary','9/12 Strong, 6/12 Developing',`9/12 ${band(9/12)}, 6/12 ${band(6/12)}`,band(.75)==='Strong'&&band(.5)==='Developing']]}
+function ptsQ(q,v){ // same rules as pts() in the scoring spec, applied to a rule set definition
+  if(!q.m){v=Number(v);return Number.isInteger(v)&&v>=1&&v<=q.o.length?q.p[v-1]:0}
+  if(!Array.isArray(v)||!v.length)return 0;const s=v.map(Number);
+  if(s.some(k=>!Number.isInteger(k)||k<1||k>q.o.length)||new Set(s).size!==s.length)return 0;
+  if(q.x&&s.includes(q.x))return s.length===1?q.c[0]:0;if(q.max&&s.length>q.max)return 0;return q.c[Math.min(s.length,q.c.length-1)]}
+function diffDefs(a,b){const out=[];b.Q.forEach((q,i)=>{const o=a.Q[i];if(!o){out.push(['add',`Q${q.n} added`]);return}
+  if(o.t!==q.t)out.push(['chg',`Q${q.n} text`,o.t,q.t]);
+  q.o.forEach((x,k)=>{if(o.o[k]===undefined)out.push(['add',`Q${q.n} option ${k+1} added`,'',x]);else if(o.o[k]!==x)out.push(['chg',`Q${q.n} option ${k+1} text`,o.o[k],x])});
+  o.o.forEach((x,k)=>{if(q.o[k]===undefined)out.push(['del',`Q${q.n} option ${k+1} removed`,x,''])});
+  if(!q.m&&JSON.stringify(o.p)!==JSON.stringify(q.p))out.push(['chg',`Q${q.n} points`,o.p.join(', '),q.p.join(', ')]);
+  if(q.m&&JSON.stringify(o.c)!==JSON.stringify(q.c))out.push(['chg',`Q${q.n} count table`,o.c.join(', '),q.c.join(', ')]);
+  if(q.m&&o.max!==q.max)out.push(['chg',`Q${q.n} max selections`,o.max||'no limit',q.max||'no limit']);});
+ a.LV.forEach((l,k)=>{if(l.min!==b.LV[k].min)out.push(['chg',`Level ${l.g} minimum`,l.min,b.LV[k].min])});
+ a.LT.forEach((t,k)=>{if(t.m!==b.LT[k].m)out.push(['chg',`Level ${LV[k].g} message`,t.m,b.LT[k].m])});
+ Object.keys(a.MSG).forEach(n=>a.MSG[n].forEach((t,k)=>{if(t!==b.MSG[n][k])out.push(['chg',`${n} (${RATING[k]}) insight`,t,b.MSG[n][k]])}));
+ return out}
+function vRuleset(){const r=RULESETS.find(x=>x.v===S.arg);if(!r)return '<div class="empty">Not found</div>';const d=r.def;const ed=r.status==='draft'&&can('rules');const dis=ed?'':'disabled';
+ const tabs=[['q','Questions'],['lv','Areas and levels'],['tx','Client texts'],['test','Test console'],['cmp','Compare with live']];let body='';
+ if(S.rtab==='q'){const q=d.Q[S.rq];
+  body=`<div class="split"><div class="card" style="padding:10px"><div class="qlist">
+   <button disabled style="opacity:.75"><span class="qn">Q1</span><span class="sm">Company name and business <span class="xs mut">(text, not scored)</span></span></button>
+   ${d.Q.map((x,i)=>`<button data-q="${i}" class="${i===S.rq?'on':''}"><span class="qn">Q${x.n}</span><span class="sm">${esc(x.t)}<br><span class="xs mut">${d.AREAS[x.a]} · ${x.m?'Multi-select':'Single choice'}</span></span></button>`).join('')}
+   <button disabled style="opacity:.75"><span class="qn">Q17</span><span class="sm">First priority <span class="xs mut">(text, not scored)</span></span></button>
+   <button disabled style="opacity:.75"><span class="qn">Q18</span><span class="sm">Contact details <span class="xs mut">(lead fields)</span></span></button></div></div>
+  <div class="card"><div class="sb"><h2 style="margin:0">Question ${q.n}</h2>${ed?'':'<span class="tag">'+ic.lock.replace('<svg','<svg width="12" height="12"')+' Read only</span>'}</div>
+   <label class="fld" style="margin-top:12px">Question text<textarea id="qt" rows="2" ${dis}>${esc(q.t)}</textarea></label>
+   <div class="grid g3" style="margin-top:12px"><label class="fld">Section<select id="qa" ${dis}>${d.SECTIONS.slice(0,5).map((s,k)=>`<option value="${k}" ${q.a===k?'selected':''}>${esc(s)}</option>`).join('')}</select></label>
+   <label class="fld">Type<select disabled><option>${q.m?'Multi-select (scored by count)':'Single choice'}</option></select></label>
+   ${q.m?`<label class="fld">Maximum selections<select id="qmax" ${dis}><option value="0" ${!q.max?'selected':''}>No limit</option>${[2,3,4,5].map(n=>`<option ${q.max===n?'selected':''}>${n}</option>`).join('')}</select></label>`:'<span></span>'}</div>
+   <h3 style="margin-top:18px">Options ${q.m?'':'and points'}</h3>
+   ${q.o.map((o,k)=>`<div class="orow"><span class="n">${k+1}</span><input class="inp" data-opt="${k}" value="${esc(o)}" ${dis}>${q.m?`<label class="xs row" style="gap:4px"><input type="radio" name="excl" data-x="${k+1}" ${q.x===k+1?'checked':''} ${dis}>Exclusive</label>`:`<div class="pts">${[1,2,3,4].map(p=>`<button data-p="${k}:${p}" class="${q.p[k]===p?'on':''}" ${dis} aria-label="${p} points">${p}</button>`).join('')}</div>`}${ed?`<button class="b ghost" data-delopt="${k}" aria-label="Remove option">✕</button>`:'<span></span>'}</div>`).join('')}
+   ${ed?'<button class="b sec" id="addopt">'+ic.plus+'Add option</button>':''}
+   ${q.m?`<h3 style="margin-top:18px">Points by number of options ticked</h3><div class="ctab">${q.c.map((v,k)=>k===0?`<div><small>Exclusive only</small><b>${v}</b></div>`:`<div><small>${k}${k===q.c.length-1?'+':''} ticked</small><input class="inp" data-c="${k}" type="number" min="1" max="4" value="${v}" style="width:52px;min-height:32px;padding:2px 6px;text-align:center" ${dis}></div>`).join('')}</div><p class="xs mut">The exclusive option ("None / Not sure") is valid only on its own and scores 1 (SCR-03).</p>`:''}
+  </div></div>`}
+ if(S.rtab==='lv'){body=`<div class="grid g2"><div class="card"><h2>Levels by total score</h2><table><thead><tr><th>Grade</th><th>Level</th><th>Minimum</th><th>Range</th></tr></thead><tbody>${d.LV.map((l,k)=>`<tr><td><span class="gr ${l.g}">${l.g}</span></td><td><input class="inp" data-lvn="${k}" value="${esc(l.l)}" ${dis}></td><td><input class="inp" type="number" data-lvm="${k}" value="${l.min}" style="width:72px" ${dis}></td><td class="sm">${l.min}–${k?d.LV[k-1].min-1:60}</td></tr>`).join('')}</tbody></table>
+  <h2 style="margin-top:18px">Area rating bands</h2><div class="row sm"><span class="tag Strong">Strong</span> ≥ <input class="inp" value="75" style="width:64px" ${dis}>% <span class="tag Developing">Developing</span> ≥ <input class="inp" value="50" style="width:64px" ${dis}>% <span class="tag Early">Early</span> below</div></div>
+  <div class="card"><h2>Areas</h2>${d.AREAS.map((a,k)=>{const qs=d.Q.filter(q=>q.a===k);return `<div class="sb" style="padding:8px 0;border-bottom:1px solid var(--line)"><span><b>${esc(a)}</b><br><span class="xs mut">${qs.map(q=>'Q'+q.n).join(', ')}</span></span><span class="sm">max ${qs.length*4}</span></div>`}).join('')}<p class="sm" style="margin-top:10px"><b>Total:</b> ${d.Q.length} scored questions × 1–4 = ${d.Q.length}–${d.Q.length*4}</p>
+  <h2 style="margin-top:18px">Internal decision by level <span class="tag over" style="vertical-align:2px">Admin only</span></h2>${d.LT.map((t,k)=>`<label class="fld" style="margin-bottom:8px"><span><span class="gr ${LV[k].g}" style="width:22px;height:22px;font-size:11px">${LV[k].g}</span></span><input data-int="${k}" value="${esc(t.internal)}" ${dis}></label>`).join('')}</div></div>`}
+ if(S.rtab==='tx'){body=`<div class="card"><h2>Level messages and next steps (report and email)</h2>${d.LT.map((t,k)=>`<div class="grid g3t" style="margin-bottom:12px"><span class="gr ${LV[k].g}">${LV[k].g}</span><label class="fld">Level message<textarea rows="2" data-ltm="${k}" ${dis}>${esc(t.m)}</textarea></label><label class="fld">Next step<input data-ltn="${k}" value="${esc(t.n)}" ${dis}></label></div>`).join('')}</div>
+  <div class="card" style="margin-top:16px"><h2>Area insight texts (5 areas × 3 ratings)</h2>${Object.keys(d.MSG).map(n=>`<h3 style="margin-top:14px">${esc(n)}</h3>${d.MSG[n].map((t,k)=>`<label class="fld" style="margin-bottom:8px"><span><span class="tag ${RATING[k]}">${RATING[k]}</span></span><textarea rows="2" data-msg="${esc(n)}|${k}" ${dis}>${esc(t)}</textarea></label>`).join('')}`).join('')}
+  <p class="xs mut">Client-facing wording rules: say "time released", "capacity redeployed", "teams supported". Never "replace staff", "cut jobs" or "reduce headcount".</p></div>`}
+ if(S.rtab==='test'){const T=runTests(d);body=`<div class="card"><div class="sb"><h2 style="margin:0">Regression suite (T1–T7)</h2><span class="${T.every(t=>t[3])?'ok':'bad'}">${T.filter(t=>t[3]).length}/7 passed</span></div><p class="sm mut">Runs automatically before publishing (RUL-06). Calculated live from this rule set.</p>
+  <div class="tw"><table><thead><tr><th>Case</th><th>Expected</th><th>Result</th><th></th></tr></thead><tbody>${T.map(t=>`<tr><td><b>${t[0]}</b></td><td class="sm">${t[1]}</td><td class="sm">${t[2]}</td><td class="${t[3]?'ok':'bad'}">${t[3]?'Pass':'Fail'}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="card" style="margin-top:16px"><h2>Try an answer set</h2><p class="sm mut">Option numbers for Q2–Q16, multi-select as [1,2,3].</p><input class="inp" id="tryin" value="4, [1,2,3,7], 3, [1,2,8], 2, [1,3], 1, 2, 2, [1,7], 2, 2, 3, 3, 5"><button class="b pri" id="trybtn" style="margin-top:10px">Score</button><div id="tryout" class="sm" style="margin-top:10px"></div></div>`}
+ if(S.rtab==='cmp'){const L=live();const df=r===L?[]:diffDefs(L.def,d);body=`<div class="card"><h2>${r===L?'This is the live version':`Changes in ${r.v} compared with live ${L.v}`}</h2>${df.length?`<div class="tw"><table><thead><tr><th>Item</th><th>Live</th><th>This version</th></tr></thead><tbody>${df.map(x=>`<tr><td class="sm"><b>${esc(x[1])}</b></td><td class="sm ${x[0]==='add'?'':'diff-del'}">${esc(x[2]??'')}</td><td class="sm ${x[0]==='del'?'':'diff-add'}">${esc(x[3]??'')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="sm mut">No differences.</p>'}</div>`}
+ return `<a href="#rulesets" class="b ghost" style="margin:-8px 0 8px -8px">${ic.back}Rule sets</a>
+ <div class="ph"><div><h1>Rule set ${r.v} <span class="tag ${r.status}" style="vertical-align:4px">${r.status}</span></h1><p class="mut">${esc(r.note)||'Draft copied from live 1.0'} · ${esc(uName(r.by))}, ${fmtD(r.at)}</p></div>
+ <div class="row"><button class="b sec" id="preview">${ic.eye}Preview as visitor</button><button class="b sec" id="exjson">${ic.dl}JSON</button><button class="b sec" id="exxls">${ic.dl}Scoring table (Excel)</button>${r.status==='draft'&&can('publish')?'<button class="b cta" id="publish">Publish…</button>':''}${r.status==='draft'&&!can('publish')&&canView('rules')?'<span class="xs mut">Only Admins can publish</span>':''}</div></div>
+ <div class="tabs">${tabs.map(t=>`<button data-rtab="${t[0]}" class="${S.rtab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div>${body}`}
+
+// ---------- users & roles ----------
+function vUsers(){const roles=Object.keys(ROLES);const cell=(r,k)=>{const v=ROLES[r][k];const lock=r==='Admin'&&k==='users';
+ if(k==='leads')return `<select class="inp" data-vis="${r}" style="min-height:32px;font-size:13px;width:auto">${['all','assigned'].map(o=>`<option value="${o}" ${v===o?'selected':''}>${o==='all'?'All':'Assigned'}</option>`).join('')}</select>`;
+ const triple=['dash','edit','report'].includes(k),rv=k==='rules';
+ return `<div class="row" style="justify-content:center;gap:6px"><label class="tog" title="${lock?'Admin always keeps this permission (AUTH-06)':''}"><input type="checkbox" data-perm="${r}|${k}" ${v?'checked':''} ${lock?'disabled':''}><span></span></label>${(triple&&v)?`<select class="inp" data-scope="${r}|${k}" style="min-height:28px;font-size:12px;width:auto;padding:0 4px"><option value="all" ${v===true||v==='all'?'selected':''}>All</option><option value="assigned" ${v==='assigned'?'selected':''}>Own</option></select>`:''}${rv&&v?`<select class="inp" data-scope="${r}|${k}" style="min-height:28px;font-size:12px;width:auto;padding:0 4px"><option value="edit" ${v===true?'selected':''}>Edit</option><option value="view" ${v==='view'?'selected':''}>View</option></select>`:''}${lock?ic.lock.replace('<svg','<svg width="14" height="14" class="mut"'):''}</div>`};
+ return `<div class="ph"><div><h1>Users and roles</h1><p class="mut">Staff sign in with Google (jouleslabs.com). Sign-in works only for an active user listed here.</p></div><button class="b pri" id="invite">${ic.plus}Invite user</button></div>
+ <div class="card" style="padding:0"><div class="tw"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Sign-in</th><th>Last sign-in</th><th>Active</th></tr></thead><tbody>
+ ${USERS.map(u=>`<tr><td><div class="row"><div class="av">${initials(u.name)}</div><b>${esc(u.name)}</b></div></td><td class="sm">${esc(u.email)}</td><td><select class="inp" data-urole="${u.id}" style="width:auto;min-height:34px">${roles.map(r=>`<option ${u.role===r?'selected':''}>${r}</option>`).join('')}</select></td><td class="sm">${u.auth}</td><td class="sm">${fmtDT(u.last)}</td><td><label class="tog"><input type="checkbox" data-uact="${u.id}" ${u.active?'checked':''}><span></span></label></td></tr>`).join('')}</tbody></table></div></div>
+ <div class="ph" style="margin-top:28px"><div><h2 style="margin:0">Permissions by role</h2><p class="sm mut">Changes apply at the next request, without a redeploy (AUTH-06). Use "View as role" at the top to see the effect.</p></div><button class="b sec" id="addrole">${ic.plus}New role</button></div>
+ <div class="card" style="padding:0"><div class="tw"><table class="matrix"><thead><tr><th>Permission</th>${roles.map(r=>`<th>${esc(r)}</th>`).join('')}</tr></thead><tbody>
+ ${PERMS.map(([k,n])=>`<tr><td class="sm"><b>${n}</b></td>${roles.map(r=>`<td>${cell(r,k)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`}
+
+// ---------- settings ----------
+function vSettings(){const tabs=[['general','General'],['booking','Booking (Timetics)'],['email','Email templates'],['report','Report'],['pipeline','Pipeline and follow-ups'],['data','Data']];let b='';const s=SETTINGS;
+ if(S.stab==='general')b=`<div class="card grid g2"><label class="fld">Notification recipients for new leads<input id="s_notify" value="${esc(s.notify)}"></label><label class="fld">Sender name<input value="${esc(s.sender)}"></label><label class="fld">From address<input value="${esc(s.from)}"></label><label class="fld">Reply-to<input value="${esc(s.reply)}"></label><label class="fld">Time zone<select><option>${s.tz}</option></select></label><label class="fld">Working days<select><option>${s.workdays}</option><option>Saturday to Thursday</option></select></label><div><button class="b pri" data-save>Save</button></div></div>`;
+ if(S.stab==='booking')b=`<div class="card"><h2>Meeting types on Timetics</h2><div class="grid g2"><label class="fld">Onsite AI Readiness Assessment: booking URL<input id="s_on" value="${esc(s.onsiteUrl)}"></label><label class="fld">Discovery call (20 minutes): booking URL<input id="s_di" value="${esc(s.discUrl)}"></label></div>
+ <p class="xs mut">Sample URLs. Links carry name, email and lead reference as pre-filled fields where Timetics supports it (BKG-02). Every click is logged on the lead (BKG-03).</p>
+ <h2 style="margin-top:18px">Button by level</h2><table><thead><tr><th>Where</th><th>Button text</th><th>Meeting type</th></tr></thead><tbody>
+ <tr><td>Thank-you screen (all visitors)</td><td>Book your onsite AI Readiness Assessment</td><td>Onsite</td></tr>
+ ${'ABCD'.split('').map(g=>`<tr><td>Report and email, Grade <span class="gr ${g}" style="width:22px;height:22px;font-size:11px">${g}</span></td><td>${s.map[g]==='onsite'?'Book my onsite assessment':'Book a discovery call'}</td><td><select class="inp" data-map="${g}" style="width:auto"><option value="onsite" ${s.map[g]==='onsite'?'selected':''}>Onsite</option><option value="disc" ${s.map[g]==='disc'?'selected':''}>Discovery call</option></select></td></tr>`).join('')}</tbody></table>
+ <h2 style="margin-top:18px">Webhook (Should, depends on Timetics plan)</h2><div class="note sm">Endpoint: <code>https://admin.example/api/webhooks/timetics</code> · Events: booking created, rescheduled, cancelled · Status: <b>Not connected</b></div><button class="b pri" data-save style="margin-top:14px">Save</button></div>`;
+ if(S.stab==='email'){const t=TEMPLATES.find(x=>x.k===S.tpl);const sample={name:'Nadia Rahman',company:'Karnaphuli Logistics',score:'46',level:'Strong Foundation',grade:'B',next_step:'Book your onsite AI Readiness Assessment',booking_label:'Book my onsite assessment',booking_url:s.onsiteUrl,owner:'Nusrat Jahan',designation:'Chief Operating Officer',business:'Freight forwarding and warehousing',size:'201–500',priority:'Automate purchase approvals',internal_decision:'Go onsite',area_scores:'Org 6/8, Tech 9/12, Challenges 10/12, Digital 12/16, Timing 9/12',lead_url:'https://admin.example/leads/L-1041',followup_date:'15 Dec 2026',date:'13 Dec 2026',due_today_count:'2',overdue_count:'1',followup_list:'• Surma Hospitality: Call (overdue)\n• Jamuna Retail Group: Call (today)'};
+  const fill=x=>x.replace(/\{(\w+)\}/g,(m,k)=>sample[k]??m);
+  b=`<div class="split"><div class="card" style="padding:10px"><div class="qlist">${TEMPLATES.map(x=>`<button data-tpl="${x.k}" class="${x.k===S.tpl?'on':''}"><span class="sm"><b>${esc(x.n)}</b></span></button>`).join('')}</div></div>
+  <div class="grid g2" style="align-content:start"><div class="card"><label class="fld">Subject<input id="tsub" value="${esc(t.subj)}"></label><label class="fld" style="margin-top:10px">Body<textarea id="tbody" rows="14">${esc(t.body)}</textarea></label>
+  <p class="xs mut">Placeholders: {name} {company} {score} {level} {next_step} {booking_url}${t.k==='report'?'':' and internal fields for team emails'}</p><button class="b pri" data-save>Save template</button></div>
+  <div class="card" style="background:var(--page)"><div class="xs mut">Preview with sample data</div><div style="background:#fff;border:1px solid var(--line);border-radius:12px;margin-top:8px;overflow:hidden"><div style="background:var(--blue);color:#fff;padding:12px 16px;font-weight:700">JoulesLabs</div><div style="padding:14px 16px"><b id="psub">${esc(fill(t.subj))}</b><pre id="pbody" style="white-space:pre-wrap;font:13px/1.55 Arial,sans-serif;margin:10px 0 0">${esc(fill(t.body))}</pre></div></div>${t.k==='report'?'<p class="xs mut">Attachment: report PDF. Grade D also gets the getting-started guide.</p>':'<p class="xs mut">Team email: may show the internal decision. Never sent to visitors.</p>'}</div></div></div>`}
+ if(S.stab==='report')b=`<div class="card"><div class="sb" style="padding:8px 0"><span><b>Review reports before sending</b><br><span class="sm mut">When on, reports wait until a Sales Manager or Admin approves them (RPT-05). Off by default.</span></span><label class="tog"><input type="checkbox" id="s_rev" ${s.review?'checked':''}><span></span></label></div><hr style="border:0;border-top:1px solid var(--line)">
+ <div class="sb" style="padding:8px 0"><span><b>Getting-started guide (Grade D)</b><br><span class="sm mut">${esc(s.guide)} · attached to the Grade D report email</span></span><button class="b sec">Replace PDF</button></div><hr style="border:0;border-top:1px solid var(--line)">
+ <div class="sb" style="padding:8px 0"><span><b>Report template</b><br><span class="sm mut">One-page A4 PDF, Arial, JoulesLabs blue header</span></span><button class="b sec" id="prevrep">${ic.eye}Preview with sample data</button></div></div>`;
+ if(S.stab==='pipeline')b=`<div class="grid g2"><div class="card"><h2>Statuses</h2><p class="sm mut">Rename, reorder, add or hide. Each lead has exactly one status.</p>${STATUSES.map((x,i)=>`<div class="row" style="margin-bottom:6px"><span class="mut" style="cursor:grab">⋮⋮</span><span class="st" style="--c:${x.c};background:none;padding:0"></span><input class="inp" data-stn="${i}" value="${esc(x.n)}" style="flex:1"><button class="b ghost" data-up="${i}" ${i?'':'disabled'} aria-label="Move up">↑</button></div>`).join('')}<button class="b sec" id="addst">${ic.plus}Add status</button>
+ <h3 style="margin-top:18px">Lost reasons</h3><div class="row">${LOST.map(x=>`<span class="tag">${x}</span>`).join('')}</div></div>
+ <div class="card"><h2>First follow-up by grade</h2><p class="sm mut">Created automatically on every new lead (CRM-04). Working days.</p><div class="grid g4">${'ABCD'.split('').map(g=>`<label class="fld"><span><span class="gr ${g}" style="width:22px;height:22px;font-size:11px">${g}</span></span><input type="number" min="0" value="${s.fuDays[g]}" data-fud="${g}"></label>`).join('')}</div>
+ <h2 style="margin-top:18px">Assignment rule</h2><label class="fld">Rule<select><option>${s.assignRule}</option><option>By grade: A and B to Sales Manager, C and D round-robin</option><option>By organization size (Q2)</option><option>None: unassigned, notify Sales Manager</option></select></label>
+ <div class="sb" style="margin-top:14px"><span><b>Daily digest at 09:00 (Dhaka)</b><br><span class="sm mut">Follow-ups due today and overdue</span></span><label class="tog"><input type="checkbox" ${s.digest?'checked':''}><span></span></label></div><button class="b pri" data-save style="margin-top:14px">Save</button></div></div>`;
+ if(S.stab==='data')b=`<div class="card"><label class="fld" style="max-width:320px">Anonymize leads with no activity after<select><option>12 months</option><option selected>24 months</option><option>36 months</option></select></label><p class="sm mut">Personal data is removed; scores are kept for statistics (LED-15, SET-05).</p><button class="b pri" data-save>Save</button></div>`;
+ return `<div class="ph"><div><h1>Settings</h1><p class="mut">Admin only. Every change is written to the audit log.</p></div></div><div class="tabs">${tabs.map(t=>`<button data-stab="${t[0]}" class="${S.stab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div>${b}`}
+
+// ---------- audit ----------
+function vAudit(){return `<div class="ph"><div><h1>Audit log</h1><p class="mut">Append-only: sign-ins, rule set publishing, exports, deletions, role, permission and setting changes.</p></div><button class="b sec" id="auditexp">${ic.dl}Export</button></div>
+<div class="card" style="padding:0"><div class="tw"><table><thead><tr><th>Time (Dhaka)</th><th>User</th><th>Action</th><th>Details</th><th>IP</th></tr></thead><tbody>${AUDIT.map(a=>`<tr><td class="sm">${fmtDT(a.t)}</td><td class="sm">${a.u?esc(uName(a.u)):'<span class="mut">Unknown</span>'}</td><td><b class="sm">${esc(a.a)}</b></td><td class="sm">${esc(a.e)}</td><td class="xs mut">${a.ip}</td></tr>`).join('')}</tbody></table></div></div>`}
+
+// ---------- render + events ----------
+const root=document.getElementById('root');
+function render(){
+ if(!S.signed){root.innerHTML=vSignin();
+  root.querySelector('#gsign').onclick=()=>{S.signed=true;AUDIT.unshift({t:new Date(),u:me().id,a:'Sign-in',e:'Google ('+me().email+')',ip:'103.88.x.x'});go('dash');render()};
+  root.querySelector('#gbad').onclick=e=>{e.preventDefault();root.querySelector('#serr').textContent='This account is not a jouleslabs.com account. Please sign in with your JoulesLabs Google account.';AUDIT.unshift({t:new Date(),u:null,a:'Failed sign-in',e:'Refused: visitor@gmail.com',ip:'37.111.x.x'})};
+  root.querySelector('#pw').onclick=e=>{e.preventDefault();modal(`<h2>Email and password</h2><p class="sm mut">Optional for staff without a Google account. Created by an Admin, with two-factor authentication (AUTH-03).</p><label class="fld">Email<input placeholder="name@jouleslabs.com"></label><label class="fld" style="margin-top:10px">Password<input type="password"></label><label class="fld" style="margin-top:10px">6-digit code<input inputmode="numeric" placeholder="From your authenticator app"></label><div class="acts"><button class="b sec" data-close>Cancel</button><button class="b pri" data-close>Sign in</button></div>`)};
+  return}
+ const allowed={dash:'dash',leads:'leads',pipeline:'leads',followups:'leads',lead:'leads',rulesets:'rules',ruleset:'rules',users:'users',settings:'tpl',audit:'users'};
+ let v;if(!canView(allowed[S.route]))v=`<div class="card empty">${ic.lock.replace('<svg','<svg width="28" height="28"')}<p>The ${esc(S.role)} role does not have access to this page.</p><a class="b sec" href="#dash">Go to dashboard</a></div>`;
+ else v={dash:vDash,leads:vLeads,pipeline:vPipe,followups:vFu,lead:vLead,rulesets:vRules,ruleset:vRuleset,users:vUsers,settings:vSettings,audit:vAudit}[S.route]();
+ root.innerHTML=shell(v);bind()}
+function bind(){const $=s=>root.querySelector(s),$$=s=>root.querySelectorAll(s);
+ $('#roleSel').onchange=e=>{S.role=e.target.value;S.lf.sel=[];toast('Viewing as '+S.role+': '+me().name);render()};
+ $('#signout').onclick=e=>{e.preventDefault();S.signed=false;render()};
+ const per=$('#period');if(per)per.onchange=e=>{S.period=+e.target.value;render()};
+ // leads
+ const fq=$('#fq');if(fq){fq.oninput=e=>{S.lf.q=e.target.value;const pos=e.target.selectionStart;render();const n=root.querySelector('#fq');n.focus();n.setSelectionRange(pos,pos)}}
+ $$('[data-f]').forEach(s=>s.onchange=e=>{S.lf[s.dataset.f]=e.target.value;render()});
+ const fo=$('#fover');if(fo)fo.onchange=e=>{S.lf.over=e.target.checked;render()};
+ const fc=$('#fclear');if(fc)fc.onclick=()=>{Object.assign(S.lf,{q:'',g:'',st:'',ow:'',src:'',rs:'',over:false});render()};
+ $$('[data-view]').forEach(b=>b.onclick=()=>{Object.assign(S.lf,{q:'',g:'',st:'',ow:'',src:'',rs:'',over:false});const v=[{st:'new'},{over:true},{ow:me().id}][+b.dataset.view];Object.assign(S.lf,v);render()});
+ $$('th[data-sort]').forEach(t=>t.onclick=()=>{const k=t.dataset.sort;if(S.lf.sort===k)S.lf.dir*=-1;else{S.lf.sort=k;S.lf.dir=1}render()});
+ $$('tr[data-lead]').forEach(r=>r.onclick=e=>{if(e.target.closest('input'))return;S.tab='assess';go('lead',r.dataset.lead)});
+ $$('.rsel').forEach(c=>c.onchange=()=>{const id=c.dataset.id;S.lf.sel=c.checked?[...S.lf.sel,id]:S.lf.sel.filter(x=>x!==id);render()});
+ const sa=$('#selall');if(sa)sa.onchange=()=>{S.lf.sel=sa.checked?filtered().map(l=>l.id):[];render()};
+ const ex=()=>{const n=S.lf.sel.length||filtered().length;audit('Export',`Leads CSV, ${n} rows`);toast(`Export ready: ${n} rows (CSV / Excel). Recorded in the audit log.`)};
+ if($('#export'))$('#export').onclick=ex;if($('#bexport'))$('#bexport').onclick=ex;
+ if($('#saveview'))$('#saveview').onclick=()=>toast('View saved (LED-03)');
+ if($('#bassign'))$('#bassign').onchange=e=>{const u=e.target.value;if(!u)return;S.lf.sel.forEach(id=>{const l=LEADS.find(x=>x.id===id);l.owner=u;l.tl.unshift({t:new Date(),ty:'assign',u:me().id,x:'Assigned to '+uName(u)})});toast(`${S.lf.sel.length} leads assigned to ${uName(u)}`);S.lf.sel=[];render()};
+ if($('#bstatus'))$('#bstatus').onchange=e=>{const k=e.target.value;if(!k)return;S.lf.sel.forEach(id=>setStatus(LEADS.find(x=>x.id===id),k));S.lf.sel=[];render()};
+ // pipeline drag and drop
+ $$('.kc').forEach(c=>{c.ondragstart=e=>e.dataTransfer.setData('text/plain',c.dataset.card);c.onclick=()=>{S.tab='assess';go('lead',c.dataset.card)}});
+ $$('.col').forEach(col=>{col.ondragover=e=>{e.preventDefault();col.classList.add('over')};col.ondragleave=()=>col.classList.remove('over');
+  col.ondrop=e=>{e.preventDefault();col.classList.remove('over');const l=LEADS.find(x=>x.id===e.dataTransfer.getData('text/plain'));if(!l||l.status===col.dataset.col)return;if(!can('edit',l)){toast('No permission to change this lead');return}
+   if(col.dataset.col==='lost')askLost(l,render);else{setStatus(l,col.dataset.col);render()}}});
+ // lead detail
+ $$('[data-tab]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;render()});
+ const l=S.route==='lead'?LEADS.find(x=>x.id===S.arg):null;
+ if(l){const ls=$('#lstatus');if(ls)ls.onchange=e=>{if(e.target.value==='lost'){askLost(l,render);return}setStatus(l,e.target.value);render()};
+  const lo=$('#lowner');if(lo)lo.onchange=e=>{l.owner=e.target.value||null;l.tl.unshift({t:new Date(),ty:'assign',u:me().id,x:l.owner?'Assigned to '+uName(l.owner)+' (assignment email sent)':'Owner removed'});toast(l.owner?'Assigned to '+uName(l.owner):'Unassigned');render()};
+  if($('#addnote'))$('#addnote').onclick=()=>{const v=$('#nbody').value.trim();if(!v)return;l.notes.push({id:'n'+Date.now(),u:me().id,t:new Date(),pin:false,b:v});l.tl.unshift({t:new Date(),ty:'note',u:me().id,x:'Note added'});toast(/@\w/.test(v)?'Note added. Mentioned colleague notified.':'Note added');render()};
+  if($('#addfu'))$('#addfu').onclick=()=>{l.fu={due:new Date($('#fdate').value+'T10:00:00+06:00'),type:$('#ftype').value,who:l.owner||me().id,desc:$('#fdesc').value||'Follow up'};l.tl.unshift({t:new Date(),ty:'fu',u:me().id,x:`Follow-up scheduled: ${l.fu.type}, ${fmtD(l.fu.due)}`});toast('Follow-up added');render()};
+  if($('#fudone'))$('#fudone').onclick=()=>doneFu(l);
+  if($('#anon'))$('#anon').onclick=()=>modal(`<h2>Anonymize this lead?</h2><p class="sm">Personal data (name, email, phone, website, notes) is removed. Scores are kept for statistics. This cannot be undone.</p><div class="acts"><button class="b sec" data-close>Cancel</button><button class="b dng" data-close id="anok">Anonymize</button></div>`,m=>{m.querySelector('#anok').onclick=()=>{Object.assign(l,{nm:'Anonymized',ds:'',em:'',ph:'',ws:'',notes:[]});audit('Lead anonymized',l.id);toast('Lead anonymized');render()}});
+  $$('[data-rep]').forEach(b=>b.onclick=()=>{const a=b.dataset.rep;if(a==='dl'){toast('Downloading report PDF');return}
+   const msg={regen:'Report regenerated (rule set '+l.rs+')',resend:l.report==='review'?'Report approved and sent to '+l.em:'Report resent to '+l.em}[a];if(a==='resend')l.report='sent';l.tl.unshift({t:new Date(),ty:'report',u:me().id,x:msg});toast(msg);render()})}
+ // follow-ups page
+ $$('[data-fudone]').forEach(b=>b.onclick=()=>doneFu(LEADS.find(x=>x.id===b.dataset.fudone)));
+ // rule sets
+ $$('tr[data-rs]').forEach(r=>r.onclick=e=>{if(e.target.closest('[data-rollback]'))return;S.rtab='q';S.rq=0;go('ruleset',r.dataset.rs)});
+ $$('[data-rollback]').forEach(b=>b.onclick=()=>{const src=RULESETS.find(r=>r.v===b.dataset.rollback);const nv=(Math.max(...RULESETS.map(r=>+r.v))+0.1).toFixed(1);
+  RULESETS.forEach(r=>{if(r.status==='published')r.status='retired'});RULESETS.push({v:nv,status:'published',note:'Rollback: re-published '+src.v,by:me().id,at:new Date(),def:JSON.parse(JSON.stringify(src.def))});audit('Rule set published',nv+' (rollback of '+src.v+')');toast('Published '+nv+' (copy of '+src.v+')');render()});
+ if($('#newdraft'))$('#newdraft').onclick=()=>{const d=RULESETS.find(r=>r.status==='draft');if(d){toast('A draft already exists: '+d.v);go('ruleset',d.v);return}
+  const nv=(Math.max(...RULESETS.map(r=>+r.v))+0.1).toFixed(1);RULESETS.push({v:nv,status:'draft',note:'',by:me().id,at:new Date(),def:JSON.parse(JSON.stringify(live().def))});audit('Rule set draft created',nv);go('ruleset',nv)};
+ const rs=S.route==='ruleset'?RULESETS.find(r=>r.v===S.arg):null;
+ if(rs){const d=rs.def,q=d.Q[S.rq];
+  $$('[data-rtab]').forEach(b=>b.onclick=()=>{S.rtab=b.dataset.rtab;render()});
+  $$('[data-q]').forEach(b=>b.onclick=()=>{S.rq=+b.dataset.q;render()});
+  const on=(sel,fn)=>$$(sel).forEach(x=>x.onchange=e=>{fn(x,e.target.value);});
+  if($('#qt'))$('#qt').onchange=e=>q.t=e.target.value;
+  if($('#qa'))$('#qa').onchange=e=>{q.a=+e.target.value;render()};
+  if($('#qmax'))$('#qmax').onchange=e=>{q.max=+e.target.value;render()};
+  on('[data-opt]',(x,v)=>q.o[+x.dataset.opt]=v);
+  $$('[data-p]').forEach(b=>b.onclick=()=>{const [k,p]=b.dataset.p.split(':').map(Number);q.p[k]=p;render()});
+  on('[data-c]',(x,v)=>{q.c[+x.dataset.c]=Math.max(1,Math.min(4,+v||1))});
+  $$('[data-x]').forEach(r=>r.onchange=()=>{q.x=+r.dataset.x});
+  $$('[data-delopt]').forEach(b=>b.onclick=()=>{const k=+b.dataset.delopt;q.o.splice(k,1);if(!q.m)q.p.splice(k,1);if(q.x===k+1)q.x=0;else if(q.x>k+1)q.x--;render()});
+  if($('#addopt'))$('#addopt').onclick=()=>{q.o.push('New option');if(!q.m)q.p.push(1);render()};
+  on('[data-lvn]',(x,v)=>d.LV[+x.dataset.lvn].l=v);on('[data-lvm]',(x,v)=>{d.LV[+x.dataset.lvm].min=+v;render()});
+  on('[data-int]',(x,v)=>d.LT[+x.dataset.int].internal=v);on('[data-ltm]',(x,v)=>d.LT[+x.dataset.ltm].m=v);on('[data-ltn]',(x,v)=>d.LT[+x.dataset.ltn].n=v);
+  on('[data-msg]',(x,v)=>{const [n,k]=x.dataset.msg.split('|');d.MSG[n][+k]=v});
+  if($('#trybtn'))$('#trybtn').onclick=()=>{let a;try{a=JSON.parse('['+$('#tryin').value+']')}catch(e){$('#tryout').textContent='Could not read the answers. Use commas, and [ ] for multi-select.';return}
+   if(a.length!==d.Q.length){$('#tryout').textContent=`Expected ${d.Q.length} answers, got ${a.length}.`;return}
+   const s=d.Q.map((x,i)=>ptsQ(x,a[i])),t=s.reduce((x,y)=>x+y,0),bad=s.map((x,i)=>x?null:'Q'+d.Q[i].n).filter(Boolean);
+   $('#tryout').innerHTML=bad.length?`<span class="bad">Rejected: ${bad.join(', ')} invalid</span>`:`Points: ${s.join(', ')}<br><b>${t}/60, Grade ${(d.LV.find(l=>t>=l.min)||d.LV[3]).g}</b> · `+d.AREAS.map((n,k)=>{const idx=d.Q.map((x,i)=>x.a===k?i:-1).filter(i=>i>=0);const v=idx.reduce((z,i)=>z+s[i],0),mx=idx.length*4;return `${n} ${v}/${mx} ${v/mx>=.75?'Strong':v/mx>=.5?'Developing':'Early'}`}).join(' · ')};
+  $('#exjson').onclick=()=>{const js=JSON.stringify({version:rs.v,status:rs.status,definition:d},null,2);modal(`<h2>Rule set ${rs.v} as JSON</h2><p class="sm mut">The real build downloads aira-ruleset-${rs.v}.json (RUL-10).</p><textarea class="inp" rows="14" readonly style="font:12px/1.4 monospace">${esc(js)}</textarea><div class="acts"><button class="b sec" data-close>Close</button><button class="b pri" id="cpj">Copy</button></div>`,m=>{m.querySelector('#cpj').onclick=async()=>{try{await navigator.clipboard.writeText(js);toast('JSON copied')}catch(e){toast('Copy is not available here')}}})};
+  $('#exxls').onclick=()=>toast('Scoring table export (Excel) is generated by the server in the real build');
+  $('#preview').onclick=()=>{const q0=d.Q[S.rq];modal(`<div class="sb"><h2 style="margin:0">Preview as visitor</h2><span class="tag">No lead is created</span></div><div style="background:var(--mid);border-radius:14px;padding:16px;margin-top:12px"><div style="background:#fff;border-radius:14px;padding:18px"><div class="xs mut">Question ${q0.n} of 18</div><div class="bar" style="height:6px;margin:6px 0 12px"><i style="width:${(q0.n-1)/18*100}%;background:linear-gradient(90deg,#002BDC,#2CB0FC)"></i></div><div class="xs" style="color:var(--blue);font-weight:700">${esc(d.SECTIONS[q0.a])}</div><div style="font-weight:700;font-size:17px;margin:4px 0 12px">${q0.n}. ${esc(q0.t)}</div>${q0.o.map((o,k)=>`<div style="border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px;display:flex;gap:10px;align-items:center"><span style="width:22px;height:22px;border:1.5px solid var(--line);border-radius:${q0.m?'6px':'50%'};display:grid;place-items:center;font-size:11px;font-weight:700">${q0.m?'':k+1}</span>${esc(o)}</div>`).join('')}${q0.m?`<div class="xs mut">${q0.max?'Select up to three.':'Select all that apply.'}</div>`:''}</div></div><p class="xs mut">No points, levels or internal decisions are sent to the browser (PUB-06).</p><div class="acts"><button class="b sec" data-close>Close</button></div>`)};
+  if($('#publish'))$('#publish').onclick=()=>{const T=runTests(d),pass=T.every(t=>t[3]),df=diffDefs(live().def,d);
+   modal(`<h2>Publish rule set ${rs.v}</h2><p class="sm">${df.length} change${df.length===1?'':'s'} compared with live ${live().v}. New visitors get this version; ${live().v} will be retired and kept for its ${LEADS.filter(x=>x.rs===live().v).length} leads.</p>
+   <div class="note sm" style="margin:10px 0">Regression suite: <span class="${pass?'ok':'bad'}">${T.filter(t=>t[3]).length}/7 passed</span>${pass?'':'<br>Publishing is blocked until all tests pass.'}</div>
+   <label class="fld">Version label<input id="pv" value="${rs.v}"></label><label class="fld" style="margin-top:10px">Change note (required)<input id="pn" placeholder="For example: Q8 wording updated"></label><div id="perr" class="sm" style="color:var(--err);min-height:18px;margin-top:6px"></div>
+   <div class="acts"><button class="b sec" data-close>Cancel</button><button class="b cta" id="pok" ${pass?'':'disabled'}>Publish</button></div>`,(m,c)=>{m.querySelector('#pok').onclick=()=>{const n=m.querySelector('#pn').value.trim();if(!n){m.querySelector('#perr').textContent='Please enter a change note.';return}
+    RULESETS.forEach(r=>{if(r.status==='published')r.status='retired'});rs.status='published';rs.v=m.querySelector('#pv').value.trim()||rs.v;rs.note=n;rs.at=new Date();rs.by=me().id;audit('Rule set published',rs.v+': '+n);c();toast('Rule set '+rs.v+' is now live');go('ruleset',rs.v)}})}}
+ // users
+ $$('[data-urole]').forEach(s=>s.onchange=()=>{const u=USERS.find(x=>x.id===s.dataset.urole);audit('Role changed',`${u.email}: ${u.role} → ${s.value}`);u.role=s.value;toast(`${u.name} is now ${u.role}`)});
+ $$('[data-uact]').forEach(s=>s.onchange=()=>{const u=USERS.find(x=>x.id===s.dataset.uact);u.active=s.checked;audit(u.active?'User reactivated':'User deactivated',u.email+(u.active?'':' (sessions ended)'));toast(u.active?`${u.name} reactivated`:`${u.name} deactivated. Sessions ended.`)});
+ $$('[data-perm]').forEach(c=>c.onchange=()=>{const [r,k]=c.dataset.perm.split('|');ROLES[r][k]=c.checked?(['dash','edit','report'].includes(k)&&r==='Officer'?'assigned':true):false;audit('Permission changed',`${r}: "${PERMS.find(p=>p[0]===k)[1]}" ${c.checked?'on':'off'}`);render()});
+ $$('[data-scope]').forEach(s=>s.onchange=()=>{const [r,k]=s.dataset.scope.split('|');ROLES[r][k]=s.value==='all'||s.value==='edit'?true:s.value;audit('Permission changed',`${r}: "${PERMS.find(p=>p[0]===k)[1]}" ${s.value}`);render()});
+ $$('[data-vis]').forEach(s=>s.onchange=()=>{ROLES[s.dataset.vis].leads=s.value;audit('Permission changed',`${s.dataset.vis}: lead visibility ${s.value}`);toast('Lead visibility updated')});
+ if($('#invite'))$('#invite').onclick=()=>modal(`<h2>Invite user</h2><label class="fld">Email<input id="iem" placeholder="name@jouleslabs.com"></label><label class="fld" style="margin-top:10px">Name<input id="inm"></label><label class="fld" style="margin-top:10px">Role<select id="irl">${Object.keys(ROLES).map(r=>`<option>${r}</option>`).join('')}</select></label><div id="ierr" class="sm" style="color:var(--err);min-height:18px;margin-top:6px"></div><div class="acts"><button class="b sec" data-close>Cancel</button><button class="b pri" id="iok">Send invite</button></div>`,(m,c)=>{m.querySelector('#iok').onclick=()=>{const em=m.querySelector('#iem').value.trim();if(!/@jouleslabs\.com$/i.test(em)){m.querySelector('#ierr').textContent='Only jouleslabs.com addresses can be invited.';return}
+  USERS.push({id:'u'+Date.now(),name:m.querySelector('#inm').value||em.split('@')[0],email:em,role:m.querySelector('#irl').value,auth:'Google',active:true,last:new Date()});audit('User invited',em);c();toast('Invitation sent to '+em);render()}});
+ if($('#addrole'))$('#addrole').onclick=()=>modal(`<h2>New role</h2><label class="fld">Role name<input id="rn" placeholder="For example: Assessment Lead"></label><label class="fld" style="margin-top:10px">Copy permissions from<select id="rc">${Object.keys(ROLES).map(r=>`<option>${r}</option>`).join('')}</select></label><div class="acts"><button class="b sec" data-close>Cancel</button><button class="b pri" id="rok">Create role</button></div>`,(m,c)=>{m.querySelector('#rok').onclick=()=>{const n=m.querySelector('#rn').value.trim();if(!n||ROLES[n])return;ROLES[n]={...ROLES[m.querySelector('#rc').value]};if(ROLES[n].users)ROLES[n].users=false;AS_USER[n]='u1';audit('Role created',n);c();render()}});
+ // settings
+ $$('[data-stab]').forEach(b=>b.onclick=()=>{S.stab=b.dataset.stab;render()});
+ $$('[data-save]').forEach(b=>b.onclick=()=>{audit('Setting changed','Settings: '+S.stab);toast('Saved. Recorded in the audit log.')});
+ $$('[data-tpl]').forEach(b=>b.onclick=()=>{S.tpl=b.dataset.tpl;render()});
+ $$('[data-map]').forEach(s=>s.onchange=()=>{SETTINGS.map[s.dataset.map]=s.value;render()});
+ $$('[data-fud]').forEach(s=>s.onchange=()=>SETTINGS.fuDays[s.dataset.fud]=+s.value);
+ $$('[data-stn]').forEach(s=>s.onchange=()=>STATUSES[+s.dataset.stn].n=s.value);
+ $$('[data-up]').forEach(b=>b.onclick=()=>{const i=+b.dataset.up;[STATUSES[i-1],STATUSES[i]]=[STATUSES[i],STATUSES[i-1]];render()});
+ if($('#addst'))$('#addst').onclick=()=>{STATUSES.splice(STATUSES.length-2,0,{k:'s'+Date.now(),n:'New status',c:'#5B6475'});render()};
+ if($('#s_on'))$('#s_on').onchange=e=>SETTINGS.onsiteUrl=e.target.value;if($('#s_di'))$('#s_di').onchange=e=>SETTINGS.discUrl=e.target.value;
+ if($('#s_rev'))$('#s_rev').onchange=e=>{SETTINGS.review=e.target.checked;audit('Setting changed','Review reports before sending: '+(e.target.checked?'on':'off'));toast('Review before sending: '+(e.target.checked?'on':'off'))};
+ const tb=$('#tbody'),ts=$('#tsub');if(tb){const t=TEMPLATES.find(x=>x.k===S.tpl);tb.oninput=()=>{t.body=tb.value};ts.oninput=()=>{t.subj=ts.value};tb.onchange=ts.onchange=()=>render()}
+ if($('#prevrep'))$('#prevrep').onclick=()=>{S.tab='report';go('lead',LEADS[1].id)};
+ if($('#auditexp'))$('#auditexp').onclick=()=>toast('Audit log exported (CSV)');
+}
+function route(){const h=(location.hash||'#dash').slice(1).split('/');S.route=h[0]||'dash';S.arg=h[1]||null;render();window.scrollTo(0,0)}
+window.addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
