@@ -205,19 +205,113 @@ function scoreAll(ans){
   return{s,total,complete:s.every(x=>x>0),L:LV.find(l=>total>=l.min)||LV[3],ar};
 }
 // ===== END SCORING SPEC =====
-// Level and area texts + internal decisions, copied from Code.gs v2.5 (rule set 1.0)
+// Level and area texts + internal decisions, copied from Code.gs v2.7 (rule set 1.0)
+// LT: m = level text (email), s = status line under the score (email), t = one-line meaning (thank-you screen)
 const MSG={"Organization Profile":["Your organization is compact, with a focused set of functions. Targeted digital tools for your core workflows will create quick, visible results.","Your organization has the scale and range of functions where automation begins to release meaningful time. Starting with one or two departments will show value quickly.","Your size and range of functions create wide scope for automation across departments, with value growing as solutions scale."],
 "Technology Landscape":["Much of your work still runs on manual steps, files or paper. A digital foundation (online forms, a system of record, simple dashboards) will create quick wins and prepare for automation.","Core tools are in place, but systems are not yet fully connected. Linking them and digitalizing the remaining manual flows will unlock more automation.","Your systems are largely digital and connected, a strong base for AI agents and automated workflows."],
 "Challenges & Processes":["Process challenges are not yet clearly defined, or practices are still informal. Mapping and standardizing key workflows is the right first step before automation.","There are clear opportunities to release time from routine work. Making core processes more consistent will let automation deliver results sooner.","Your challenges are clearly identified and your processes are well defined, giving a clear, measurable scope for releasing time through automation."],
 "Digitalization & People":["Your digital ambitions and team readiness are still taking shape. Involving teams early and showing how tools take routine work off their desks will build confidence.","Your ambition is clear and your teams are building digital confidence. Hands-on training and a named champion will help them get the most from new tools.","A clear digital ambition and teams that are comfortable with technology: the conditions for fast, well-supported adoption."],
 "Timing & Commitment":["There is no fixed timeline or commitment yet. A structured assessment will build the business case and identify the right moment to start.","Intent to act is forming. Confirming a timeline, a project owner and a pilot budget will turn interest into progress.","A near-term timeline, committed resources and senior sponsorship are in place: the conditions for rapid, well-governed delivery."]};
 const LT = [
-  { m: 'Your organization has strong foundations. An onsite assessment will identify the specific automation scopes that can release the most time and value, so you can move quickly.', n: 'Book your onsite AI Readiness Assessment — priority scheduling', internal: 'Go onsite — priority (schedule within 2 weeks)' },
-  { m: 'You have solid foundations and clear potential. An onsite assessment will map where automation and AI agents can release time and improve efficiency across your departments.', n: 'Book your onsite AI Readiness Assessment', internal: 'Go onsite' },
-  { m: 'You are building the foundations for automation. A short conversation will help identify the first steps — often digitalizing key workflows — that create quick, visible results.', n: 'Book a 20-minute discovery call', internal: 'Discovery call first; onsite if a clear priority and sponsor emerge' },
-  { m: 'You are at the start of the journey, which is the best time to plan it well. We will share practical first steps to build a digital foundation that makes future automation easy.', n: 'Receive our practical getting-started guide', internal: 'Nurture; share guidance and revisit in 6 months' }
+  { m: 'Your organization has strong foundations. An onsite assessment will identify the specific automation scopes that can release the most time and value, so you can move quickly.', s: 'READY FOR AI IMPLEMENTATION NOW.', t: 'Ready to implement AI now, with strong foundations in place.', n: 'Book your onsite AI Readiness Assessment — priority scheduling', internal: 'Go onsite — priority (schedule within 2 weeks)' },
+  { m: 'Your company has the leadership, processes and systems in place to start implementing AI. An onsite assessment will show where to begin for the fastest results.', s: 'READY TO BEGIN AI IMPLEMENTATION.', t: 'Ready to begin AI implementation, starting where results come fastest.', n: 'Book your onsite AI Readiness Assessment', internal: 'Go onsite' },
+  { m: 'You are building the foundations for automation. A short conversation will help identify the first steps, often digitalizing key workflows that create quick, visible results.', s: 'READY FOR AI PILOTS.', t: 'Ready for first AI pilots, with a few foundations to strengthen.', n: 'Book a 20-minute discovery call', internal: 'Discovery call first; onsite if a clear priority and sponsor emerge' },
+  { m: 'You are at the start of the journey, which is the best time to plan it well. We will share practical first steps to build a digital foundation that makes future automation easy.', s: 'READY TO START THE AI JOURNEY.', t: 'Ready to start the AI journey, beginning with a strong digital foundation.', n: 'Receive our practical getting-started guide', internal: 'Nurture; share guidance and revisit in 6 months' }
 ];
 
+
+// ---------- result email "AI Readiness Snapshot" (same template as Code.gs v2.7, design approved 21 Dec 2026) ----------
+function clientEmail(c, total, L, ar, best, foc, BOOKING_URL) {
+  const F = 'font-family:Arial,Helvetica,sans-serif;';
+  const tag = { Strong: 'background:#DCFAE6;color:#067647', Developing: 'background:#FFF4D6;color:#8A5A00', Early: 'background:#FDECEA;color:#B42318' };
+  const area = x => `<tr><td style="padding:0 0 20px 0;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+    <td style="${F}font-size:15px;line-height:22px;font-weight:bold;color:#191B22;">${esc(x.n)} &mdash; ${x.s}/${x.mx}
+      <span style="display:inline-block;margin-left:6px;padding:2px 8px;border-radius:10px;${tag[x.rating]};font-size:12px;line-height:16px;font-weight:bold;vertical-align:1px;">${x.rating}</span></td>
+  </tr><tr><td style="padding:8px 0 8px 0;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#E3EAF4;border-radius:3px;"><tr>
+      <td width="${Math.round(x.pc * 100)}%" style="background:#0054B8;height:6px;line-height:6px;font-size:0;border-radius:3px;">&nbsp;</td><td style="height:6px;line-height:6px;font-size:0;">&nbsp;</td>
+    </tr></table>
+  </td></tr><tr>
+    <td style="${F}font-size:14px;line-height:21px;color:#5B6270;">${esc(x.msg)}</td>
+  </tr></table>
+</td></tr>`;
+  const co = `<strong>${esc(c('company'))}</strong>`;
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@media only screen and (max-width:480px){
+  .jl-outer{padding:16px 0 !important;}
+  .jl-card{width:100% !important;border-radius:0 !important;}
+  .jl-pad{padding-left:20px !important;padding-right:20px !important;}
+  .jl-half{display:block !important;width:100% !important;box-sizing:border-box;min-height:150px;padding:22px 20px !important;}
+  .jl-score{border-radius:8px 8px 0 0 !important;}
+  .jl-level{border-radius:0 0 8px 8px !important;}
+}
+</style></head>
+<body style="margin:0;padding:0;background:#F3F6FA;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F3F6FA;">
+<tr><td align="center" class="jl-outer" style="padding:24px 16px;">
+  <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" class="jl-card" style="width:600px;max-width:600px;background:#FFFFFF;border-radius:10px;overflow:hidden;border:1px solid #DDE3EC;">
+    <tr><td class="jl-pad" style="background:#0054B8;padding:26px 32px;">
+      <div style="${F}font-size:24px;line-height:30px;font-weight:bold;color:#FFFFFF;">JoulesLabs</div>
+      <div style="${F}font-size:15px;line-height:20px;color:#FFFFFF;">AI Readiness Snapshot</div>
+    </td></tr>
+    <tr><td class="jl-pad" style="padding:32px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr><td style="padding:0 0 16px 0;"><p style="${F}font-size:15px;line-height:23px;color:#191B22;margin:0;">Dear ${esc(c('name'))},</p></td></tr>
+        <tr><td style="padding:0 0 24px 0;"><p style="${F}font-size:15px;line-height:23px;color:#191B22;margin:0;">Thank you for completing the AI Readiness Check for ${co}. Here is your result.</p></td></tr>
+        <tr><td>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-radius:8px;overflow:hidden;"><tr>
+            <td width="50%" valign="top" class="jl-half jl-score" style="width:50%;background:#0054B8;padding:24px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr><td style="${F}font-size:12px;line-height:16px;font-weight:bold;letter-spacing:1.5px;color:#FFFFFF;">YOUR SCORE</td></tr>
+                <tr><td style="${F}padding-top:10px;color:#FFFFFF;white-space:nowrap;"><span style="font-size:44px;line-height:48px;font-weight:bold;">${total}</span><span style="font-size:20px;line-height:48px;font-weight:bold;"> / 60</span></td></tr>
+                <tr><td style="${F}padding-top:14px;font-size:28px;line-height:32px;font-weight:bold;color:#FFFFFF;text-transform:uppercase;">${esc(L.s)}</td></tr>
+              </table>
+            </td>
+            <td width="50%" valign="top" class="jl-half jl-level" style="width:50%;background:#EEF3FA;padding:24px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr><td style="${F}font-size:12px;line-height:16px;font-weight:bold;letter-spacing:1.5px;color:#0054B8;">YOUR LEVEL</td></tr>
+                <tr><td style="${F}padding-top:4px;font-size:22px;line-height:28px;font-weight:bold;color:#191B22;">${esc(L.l)}</td></tr>
+                <tr><td style="${F}padding-top:10px;font-size:14px;line-height:21px;color:#5B6270;">${esc(L.m)}</td></tr>
+              </table>
+            </td>
+          </tr></table>
+        </td></tr>
+        <tr><td style="${F}padding:32px 0 18px 0;font-size:19px;line-height:26px;font-weight:bold;color:#191B22;">Your readiness by area</td></tr>
+        <tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${ar.map(area).join('')}</table></td></tr>
+        <tr><td style="${F}padding:4px 0 0 0;font-size:15px;line-height:24px;color:#191B22;">
+          <strong>Strongest area:</strong> ${esc(best.n)}<br>
+          <strong>Area to focus on:</strong> ${esc(foc.n)}${c('priority') ? `<br>
+          <strong>Your first priority:</strong> ${esc(c('priority'))}` : ''}
+        </td></tr>
+        <tr><td style="padding:28px 0 0 0;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+            <td style="background:#F5F8FC;border-left:4px solid #FEB909;border-radius:0 8px 8px 0;padding:20px 22px;">
+              <div style="${F}font-size:12px;line-height:16px;font-weight:bold;letter-spacing:1.5px;color:#0054B8;">YOUR NEXT STEP</div>
+              <div style="${F}padding-top:8px;font-size:17px;line-height:24px;font-weight:bold;color:#191B22;">See exactly where AI can release time in your company.</div>
+              <div style="${F}padding-top:8px;font-size:14px;line-height:21px;color:#5B6270;">In an onsite assessment, our team maps your key processes department by department. You then receive a clear report that shows your Automation Scope, your Digitalization Scope and the value for your teams.</div>
+            </td></tr></table>
+        </td></tr>
+        <tr><td align="center" style="padding:28px 0 0 0;">
+          <a href="${BOOKING_URL}" style="${F}display:inline-block;background:#FEB909;color:#191B22;font-size:16px;line-height:20px;font-weight:bold;text-decoration:none;padding:14px 28px;border-radius:6px;">Book my onsite assessment</a>
+        </td></tr>
+        <tr><td style="padding:32px 0 0 0;">
+          <p style="${F}font-size:15px;line-height:23px;color:#191B22;margin:0 0 16px 0;">Have a question? Just reply to this email and our team will answer you personally.</p>
+          <p style="${F}font-size:15px;line-height:23px;color:#191B22;margin:0 0 16px 0;">We look forward to helping ${co} take its next step with AI.</p>
+          <p style="${F}font-size:15px;line-height:23px;color:#191B22;margin:0;">Warm regards,<br><strong>The JoulesLabs Team</strong><br><span style="color:#5B6270;font-size:14px;">AI &amp; Automation Partner | jouleslabs.com</span></p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</td></tr></table>
+</body></html>`;
+}
+
+function leadEmail(l,rs){const k=LV.findIndex(x=>x.g===l.g),T=(rs||{LT}).LT[k],M=(rs||{MSG}).MSG;
+  const c=key=>({name:l.nm,company:l.co,priority:l.pr}[key]||'');
+  return clientEmail(c,l.total,{l:l.lv,m:T.m,s:T.s},l.ar.map(a=>({...a,msg:M[a.n][a.b]})),l.best,l.foc,SETTINGS.onsiteUrl)}
+function emailFrame(html,h){return `<div class="sb xs mut" style="margin-bottom:6px"><span>From: ${esc(SETTINGS.sender)} &lt;${esc(SETTINGS.from)}&gt; · Reply-to: ${esc(SETTINGS.reply)}</span><span><button class="b ghost" data-ew="600" style="min-height:26px;font-size:12px">Desktop</button><button class="b ghost" data-ew="375" style="min-height:26px;font-size:12px">Mobile</button></span></div><div style="overflow:auto;background:#F3F6FA;border-radius:10px"><iframe class="emf" title="Email preview" style="display:block;margin:0 auto;border:0;width:${S.ew||650}px;max-width:100%;height:${h||1500}px" srcdoc="${esc(html)}"></iframe></div>`}
 // ---------- icons ----------
 const I=(p)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const ic={
@@ -318,6 +412,7 @@ let LEADS=L0.map((x,i)=>{
     fu:x[8]===null?null:{due:new Date(TODAY.getTime()+x[8]*864e5),type:['Call','Email','Meeting'][i%3],who:x[7]||'u4',desc:x[8]<=0?'First contact call':'Follow up on next step'},
     lost:x[6]==='lost'?'No budget':null,tags:i%4===0?['event']:i%5===0?['referral']:[],
     notes:[],tl:[],report:'sent'}});
+const sampleLead=()=>LEADS.find(l=>l.g==='B')||LEADS[0];
 // timeline + notes
 LEADS.forEach((l,i)=>{
   l.tl.push({t:l.sub,ty:'submit',u:null,x:`Assessment submitted (rule set ${l.rs}): ${l.total}/60, Grade ${l.g}`});
@@ -351,12 +446,12 @@ let ROLES={
 'Officer':{dash:'assigned',leads:'assigned',internal:true,edit:'assigned',assign:false,export:false,report:'assigned',delete:false,rules:false,publish:false,tpl:false,users:false},
 'Viewer':{dash:true,leads:'all',internal:true,edit:false,assign:false,export:false,report:false,delete:false,rules:false,publish:false,tpl:false,users:false}};
 
-let SETTINGS={notify:'hello@jouleslabs.com',sender:'JoulesLabs',from:'hello@jouleslabs.com',reply:'hello@jouleslabs.com',tz:'Asia/Dhaka (UTC+6)',
+let SETTINGS={notify:'hello@jouleslabs.com',sender:'JoulesLabs Team',from:'hello@jouleslabs.com',reply:'hello@jouleslabs.com',tz:'Asia/Dhaka (UTC+6)',
  onsiteUrl:'https://timetics.ai/jouleslabs/onsite-ai-readiness-assessment',discUrl:'https://timetics.ai/jouleslabs/discovery-call',
- map:{A:'onsite',B:'onsite',C:'disc',D:'disc'},review:false,guide:'JoulesLabs_Getting_Started_Guide.pdf',fuDays:{A:1,B:2,C:3,D:5},retention:24,
+ map:{A:'onsite',B:'onsite',C:'onsite',D:'onsite'},review:false,guide:'JoulesLabs_Getting_Started_Guide.pdf',fuDays:{A:1,B:2,C:3,D:5},retention:24,
  assignRule:'Round-robin: Nusrat Jahan, Tanvir Hasan',workdays:'Sunday to Thursday',digest:true};
 let TEMPLATES=[
-{k:'report',n:'Report email (visitor)',subj:'Your AI Readiness Report: {score}/60, {level}',body:'Dear {name},\n\nThank you for completing the AI Readiness Assessment for {company}.\n\nYour score is {score}/60 and your readiness level is {level}. Your full report is attached.\n\nRecommended next step: {next_step}\n\n[Button: {booking_label} → {booking_url}]\n\nSimply reply to this email if you have any questions.\n\nKind regards,\nJoulesLabs'},
+{k:'report',n:'Report email (visitor)',subj:'Your AI Readiness Report: {score}/60, {level}',body:'Dear {name},\n\nThank you for completing the AI Readiness Check for {company}. Here is your result.\n\n[Score panel: YOUR SCORE {score} / 60 + {status_line} | YOUR LEVEL {level} + {level_text}]\n\n[Your readiness by area: five areas with score, rating tag, bar and insight]\n\nStrongest area: {strongest_area}\nArea to focus on: {focus_area}\nYour first priority: {priority}\n\n[YOUR NEXT STEP] See exactly where AI can release time in your company.\nIn an onsite assessment, our team maps your key processes department by department. You then receive a clear report that shows your Automation Scope, your Digitalization Scope and the value for your teams.\n\n[Button: Book my onsite assessment → {booking_url}]\n\nHave a question? Just reply to this email and our team will answer you personally.\n\nWe look forward to helping {company} take its next step with AI.\n\nWarm regards,\nThe JoulesLabs Team\nAI & Automation Partner | jouleslabs.com'},
 {k:'alert',n:'New lead alert (team)',subj:'New lead: Grade {grade} ({score}/60), {company}',body:'{name}, {designation}, {company}\nBusiness: {business}\nSize: {size}\nFirst priority: {priority}\n\nScore {score}/60, Grade {grade} ({level})\nInternal decision: {internal_decision}\nAreas: {area_scores}\n\nOpen the lead: {lead_url}'},
 {k:'assign',n:'Assignment (owner)',subj:'Lead assigned to you: {company} (Grade {grade})',body:'Hello {owner},\n\n{company} has been assigned to you.\nScore {score}/60, Grade {grade}. First follow-up due {followup_date}.\n\nOpen the lead: {lead_url}'},
 {k:'digest',n:'Daily follow-up digest (09:00 Dhaka)',subj:'Your follow-ups for {date}',body:'Hello {owner},\n\nDue today: {due_today_count}\nOverdue: {overdue_count}\n\n{followup_list}'}];
@@ -486,7 +581,7 @@ function askLost(l,done){modal(`<h2>Mark as Lost</h2><p class="sm mut">A reason 
 function vLead(){const l=LEADS.find(x=>x.id===S.arg);if(!l)return '<div class="empty">Lead not found.</div>';
   if(ROLES[S.role].leads==='assigned'&&l.owner!==me().id)return `<div class="card empty">${ic.lock.replace('<svg','<svg width="28" height="28"')}<p>This lead is not assigned to you. Officers see assigned leads only.</p><a class="b sec" href="#leads">Back to leads</a></div>`;
   const ed=can('edit',l);const rs=RULESETS.find(r=>r.v===l.rs).def;
-  const tabs=[['assess','Assessment'],['tl','Timeline'],['notes','Notes and follow-ups'],['report','Report']];
+  const tabs=[['assess','Assessment'],['tl','Timeline'],['notes','Notes and follow-ups'],['report','Report'],['email','Email sent']];
   let body='';
   if(S.tab==='assess'){body=`<div class="grid g2w"><div class="card"><div class="sb"><h2 style="margin:0">Answers</h2><span class="tag">Rule set ${l.rs}</span></div>
    <table style="margin-top:10px"><thead><tr><th>#</th><th>Question and answer</th><th style="text-align:right">Points</th></tr></thead><tbody>
@@ -504,6 +599,7 @@ function vLead(){const l=LEADS.find(x=>x.id===S.arg);if(!l)return '<div class="e
    <div class="card"><h2>Follow-ups</h2>${l.fu?`<div class="note"><div class="sb"><b>${esc(l.fu.type)}: ${esc(l.fu.desc)}</b>${dayDiff(l.fu.due)<0?'<span class="tag over">Overdue</span>':dayDiff(l.fu.due)===0?'<span class="tag today">Today</span>':''}</div><div class="sm">Due ${fmtD(l.fu.due)} · ${esc(uName(l.fu.who))}</div>${ed?'<button class="b sec" id="fudone" style="margin-top:10px">'+ic.check+'Mark done</button>':''}</div>`:'<p class="sm mut">No open follow-up.</p>'}
    ${ed?`<h3 style="margin-top:18px">New follow-up</h3><div class="grid g2"><label class="fld">Due<input type="date" id="fdate" value="2026-12-15"></label><label class="fld">Type<select id="ftype"><option>Call</option><option>Email</option><option>Meeting</option><option>Other</option></select></label></div>
    <label class="fld" style="margin-top:10px">Description<input id="fdesc" placeholder="For example: confirm onsite date"></label><button class="b pri" id="addfu" style="margin-top:12px">Add follow-up</button>`:''}</div></div>`}
+  if(S.tab==='email'){body=`<div class="grid g2w"><div class="card">${emailFrame(leadEmail(l,rs),1500)}</div><div class="card" style="align-self:start"><h2>Result email</h2><p class="sm"><b>Subject:</b> Your AI Readiness Report: ${l.total}/60, ${esc(l.lv)}<br><b>To:</b> ${esc(l.em)}<br><b>Status line:</b> ${esc(rs.LT[LV.findIndex(x=>x.g===l.g)].s)}</p><p class="xs mut">Exactly what the client received. No internal decision, owner, notes, prices or option points.</p></div></div>`}
   if(S.tab==='report'){const LTk=rs.LT[LV.findIndex(x=>x.g===l.g)];const meet=SETTINGS.map[l.g]==='onsite'?'Book my onsite assessment':'Book a discovery call';
    body=`<div class="grid g2w"><div class="rep"><div class="hd"><b style="font-size:15px">AI Readiness Report</b><div style="color:var(--ice)">Technology &amp; Automation Pre-Screening</div></div><div class="bd">
    <div class="mut">Prepared for ${esc(l.co)} · ${esc(l.nm)}, ${esc(l.ds)} · ${fmtD(l.sub)}</div>
@@ -572,7 +668,7 @@ function diffDefs(a,b){const out=[];b.Q.forEach((q,i)=>{const o=a.Q[i];if(!o){ou
   if(q.m&&JSON.stringify(o.c)!==JSON.stringify(q.c))out.push(['chg',`Q${q.n} count table`,o.c.join(', '),q.c.join(', ')]);
   if(q.m&&o.max!==q.max)out.push(['chg',`Q${q.n} max selections`,o.max||'no limit',q.max||'no limit']);});
  a.LV.forEach((l,k)=>{if(l.min!==b.LV[k].min)out.push(['chg',`Level ${l.g} minimum`,l.min,b.LV[k].min])});
- a.LT.forEach((t,k)=>{if(t.m!==b.LT[k].m)out.push(['chg',`Level ${LV[k].g} message`,t.m,b.LT[k].m])});
+ a.LT.forEach((t,k)=>{if(t.m!==b.LT[k].m)out.push(['chg',`Level ${LV[k].g} message`,t.m,b.LT[k].m]);if(t.s!==b.LT[k].s)out.push(['chg',`Level ${LV[k].g} status line`,t.s,b.LT[k].s]);if(t.t!==b.LT[k].t)out.push(['chg',`Level ${LV[k].g} thank-you line`,t.t,b.LT[k].t])});
  Object.keys(a.MSG).forEach(n=>a.MSG[n].forEach((t,k)=>{if(t!==b.MSG[n][k])out.push(['chg',`${n} (${RATING[k]}) insight`,t,b.MSG[n][k]])}));
  return out}
 function vRuleset(){const r=RULESETS.find(x=>x.v===S.arg);if(!r)return '<div class="empty">Not found</div>';const d=r.def;const ed=r.status==='draft'&&can('rules');const dis=ed?'':'disabled';
@@ -597,7 +693,7 @@ function vRuleset(){const r=RULESETS.find(x=>x.v===S.arg);if(!r)return '<div cla
   <h2 style="margin-top:18px">Area rating bands</h2><div class="row sm"><span class="tag Strong">Strong</span> ≥ <input class="inp" value="75" style="width:64px" ${dis}>% <span class="tag Developing">Developing</span> ≥ <input class="inp" value="50" style="width:64px" ${dis}>% <span class="tag Early">Early</span> below</div></div>
   <div class="card"><h2>Areas</h2>${d.AREAS.map((a,k)=>{const qs=d.Q.filter(q=>q.a===k);return `<div class="sb" style="padding:8px 0;border-bottom:1px solid var(--line)"><span><b>${esc(a)}</b><br><span class="xs mut">${qs.map(q=>'Q'+q.n).join(', ')}</span></span><span class="sm">max ${qs.length*4}</span></div>`}).join('')}<p class="sm" style="margin-top:10px"><b>Total:</b> ${d.Q.length} scored questions × 1–4 = ${d.Q.length}–${d.Q.length*4}</p>
   <h2 style="margin-top:18px">Internal decision by level <span class="tag over" style="vertical-align:2px">Admin only</span></h2>${d.LT.map((t,k)=>`<label class="fld" style="margin-bottom:8px"><span><span class="gr ${LV[k].g}" style="width:22px;height:22px;font-size:11px">${LV[k].g}</span></span><input data-int="${k}" value="${esc(t.internal)}" ${dis}></label>`).join('')}</div></div>`}
- if(S.rtab==='tx'){body=`<div class="card"><h2>Level messages and next steps (report and email)</h2>${d.LT.map((t,k)=>`<div class="grid g3t" style="margin-bottom:12px"><span class="gr ${LV[k].g}">${LV[k].g}</span><label class="fld">Level message<textarea rows="2" data-ltm="${k}" ${dis}>${esc(t.m)}</textarea></label><label class="fld">Next step<input data-ltn="${k}" value="${esc(t.n)}" ${dis}></label></div>`).join('')}</div>
+ if(S.rtab==='tx'){body=`<div class="card"><h2>Level texts: email, report and thank-you screen</h2>${d.LT.map((t,k)=>`<div class="grid g3t" style="margin-bottom:12px"><span class="gr ${LV[k].g}">${LV[k].g}</span><label class="fld">Level message<textarea rows="2" data-ltm="${k}" ${dis}>${esc(t.m)}</textarea></label><label class="fld">Next step<input data-ltn="${k}" value="${esc(t.n)}" ${dis}></label><span></span><label class="fld">Status line (email, under the score)<input data-lts="${k}" value="${esc(t.s)}" ${dis}></label><label class="fld">One-line meaning (thank-you screen)<input data-ltt="${k}" value="${esc(t.t)}" ${dis}></label></div>`).join('')}</div>
   <div class="card" style="margin-top:16px"><h2>Area insight texts (5 areas × 3 ratings)</h2>${Object.keys(d.MSG).map(n=>`<h3 style="margin-top:14px">${esc(n)}</h3>${d.MSG[n].map((t,k)=>`<label class="fld" style="margin-bottom:8px"><span><span class="tag ${RATING[k]}">${RATING[k]}</span></span><textarea rows="2" data-msg="${esc(n)}|${k}" ${dis}>${esc(t)}</textarea></label>`).join('')}`).join('')}
   <p class="xs mut">Client-facing wording rules: say "time released", "capacity redeployed", "teams supported". Never "replace staff", "cut jobs" or "reduce headcount".</p></div>`}
  if(S.rtab==='test'){const T=runTests(d);body=`<div class="card"><div class="sb"><h2 style="margin:0">Regression suite (T1–T7)</h2><span class="${T.every(t=>t[3])?'ok':'bad'}">${T.filter(t=>t[3]).length}/7 passed</span></div><p class="sm mut">Runs automatically before publishing (RUL-06). Calculated live from this rule set.</p>
@@ -627,15 +723,15 @@ function vSettings(){const tabs=[['general','General'],['booking','Booking (Time
  if(S.stab==='booking')b=`<div class="card"><h2>Meeting types on Timetics</h2><div class="grid g2"><label class="fld">Onsite AI Readiness Assessment: booking URL<input id="s_on" value="${esc(s.onsiteUrl)}"></label><label class="fld">Discovery call (20 minutes): booking URL<input id="s_di" value="${esc(s.discUrl)}"></label></div>
  <p class="xs mut">Sample URLs. Links carry name, email and lead reference as pre-filled fields where Timetics supports it (BKG-02). Every click is logged on the lead (BKG-03).</p>
  <h2 style="margin-top:18px">Button by level</h2><table><thead><tr><th>Where</th><th>Button text</th><th>Meeting type</th></tr></thead><tbody>
- <tr><td>Thank-you screen (all visitors)</td><td>Book your onsite AI Readiness Assessment</td><td>Onsite</td></tr>
+ <tr><td>Thank-you screen (all visitors)</td><td>Book your onsite assessment →</td><td>Onsite</td></tr>
  ${'ABCD'.split('').map(g=>`<tr><td>Report and email, Grade <span class="gr ${g}" style="width:22px;height:22px;font-size:11px">${g}</span></td><td>${s.map[g]==='onsite'?'Book my onsite assessment':'Book a discovery call'}</td><td><select class="inp" data-map="${g}" style="width:auto"><option value="onsite" ${s.map[g]==='onsite'?'selected':''}>Onsite</option><option value="disc" ${s.map[g]==='disc'?'selected':''}>Discovery call</option></select></td></tr>`).join('')}</tbody></table>
  <h2 style="margin-top:18px">Webhook (Should, depends on Timetics plan)</h2><div class="note sm">Endpoint: <code>https://admin.example/api/webhooks/timetics</code> · Events: booking created, rescheduled, cancelled · Status: <b>Not connected</b></div><button class="b pri" data-save style="margin-top:14px">Save</button></div>`;
- if(S.stab==='email'){const t=TEMPLATES.find(x=>x.k===S.tpl);const sample={name:'Nadia Rahman',company:'Karnaphuli Logistics',score:'46',level:'Strong Foundation',grade:'B',next_step:'Book your onsite AI Readiness Assessment',booking_label:'Book my onsite assessment',booking_url:s.onsiteUrl,owner:'Nusrat Jahan',designation:'Chief Operating Officer',business:'Freight forwarding and warehousing',size:'201–500',priority:'Automate purchase approvals',internal_decision:'Go onsite',area_scores:'Org 6/8, Tech 9/12, Challenges 10/12, Digital 12/16, Timing 9/12',lead_url:'https://admin.example/leads/L-1041',followup_date:'15 Dec 2026',date:'13 Dec 2026',due_today_count:'2',overdue_count:'1',followup_list:'• Surma Hospitality: Call (overdue)\n• Jamuna Retail Group: Call (today)'};
+ if(S.stab==='email'){const t=TEMPLATES.find(x=>x.k===S.tpl);const sample={status_line:'READY TO BEGIN AI IMPLEMENTATION.',level_text:LT[1].m,strongest_area:'Digitalization & People',focus_area:'Organization Profile',name:'Nadia Rahman',company:'Karnaphuli Logistics',score:'46',level:'Strong Foundation',grade:'B',next_step:'Book your onsite AI Readiness Assessment',booking_label:'Book my onsite assessment',booking_url:s.onsiteUrl,owner:'Nusrat Jahan',designation:'Chief Operating Officer',business:'Freight forwarding and warehousing',size:'201–500',priority:'Automate purchase approvals',internal_decision:'Go onsite',area_scores:'Org 6/8, Tech 9/12, Challenges 10/12, Digital 12/16, Timing 9/12',lead_url:'https://admin.example/leads/L-1041',followup_date:'15 Dec 2026',date:'13 Dec 2026',due_today_count:'2',overdue_count:'1',followup_list:'• Surma Hospitality: Call (overdue)\n• Jamuna Retail Group: Call (today)'};
   const fill=x=>x.replace(/\{(\w+)\}/g,(m,k)=>sample[k]??m);
   b=`<div class="split"><div class="card" style="padding:10px"><div class="qlist">${TEMPLATES.map(x=>`<button data-tpl="${x.k}" class="${x.k===S.tpl?'on':''}"><span class="sm"><b>${esc(x.n)}</b></span></button>`).join('')}</div></div>
   <div class="grid g2" style="align-content:start"><div class="card"><label class="fld">Subject<input id="tsub" value="${esc(t.subj)}"></label><label class="fld" style="margin-top:10px">Body<textarea id="tbody" rows="14">${esc(t.body)}</textarea></label>
-  <p class="xs mut">Placeholders: {name} {company} {score} {level} {next_step} {booking_url}${t.k==='report'?'':' and internal fields for team emails'}</p><button class="b pri" data-save>Save template</button></div>
-  <div class="card" style="background:var(--page)"><div class="xs mut">Preview with sample data</div><div style="background:#fff;border:1px solid var(--line);border-radius:12px;margin-top:8px;overflow:hidden"><div style="background:var(--blue);color:#fff;padding:12px 16px;font-weight:700">JoulesLabs</div><div style="padding:14px 16px"><b id="psub">${esc(fill(t.subj))}</b><pre id="pbody" style="white-space:pre-wrap;font:13px/1.55 Arial,sans-serif;margin:10px 0 0">${esc(fill(t.body))}</pre></div></div>${t.k==='report'?'<p class="xs mut">Attachment: report PDF. Grade D also gets the getting-started guide.</p>':'<p class="xs mut">Team email: may show the internal decision. Never sent to visitors.</p>'}</div></div></div>`}
+  <p class="xs mut">Placeholders: {name} {company} {score} {level} {status_line} {level_text} {next_step} {booking_url}${t.k==='report'?'':' and internal fields for team emails'}</p><button class="b pri" data-save>Save template</button></div>
+  <div class="card" style="background:var(--page)"><div class="xs mut">Preview with sample data</div>${t.k==='report'?`<div style="margin-top:8px"><b id="psub" class="sm">${esc(fill(t.subj))}</b><div style="margin-top:8px">${emailFrame(leadEmail(sampleLead()),1500)}</div></div><pre id="pbody" hidden></pre>`:`<div style="background:#fff;border:1px solid var(--line);border-radius:12px;margin-top:8px;overflow:hidden"><div style="background:var(--blue);color:#fff;padding:12px 16px;font-weight:700">JoulesLabs</div><div style="padding:14px 16px"><b id="psub">${esc(fill(t.subj))}</b><pre id="pbody" style="white-space:pre-wrap;font:13px/1.55 Arial,sans-serif;margin:10px 0 0">${esc(fill(t.body))}</pre></div></div>`}${t.k==='report'?'<p class="xs mut">Same layout as the approved mockups (desktop 600 px, mobile 375 px). Attachment: report PDF. Grade D also gets the getting-started guide.</p>':'<p class="xs mut">Team email: may show the internal decision. Never sent to visitors.</p>'}</div></div></div>`}
  if(S.stab==='report')b=`<div class="card"><div class="sb" style="padding:8px 0"><span><b>Review reports before sending</b><br><span class="sm mut">When on, reports wait until a Sales Manager or Admin approves them (RPT-05). Off by default.</span></span><label class="tog"><input type="checkbox" id="s_rev" ${s.review?'checked':''}><span></span></label></div><hr style="border:0;border-top:1px solid var(--line)">
  <div class="sb" style="padding:8px 0"><span><b>Getting-started guide (Grade D)</b><br><span class="sm mut">${esc(s.guide)} · attached to the Grade D report email</span></span><button class="b sec">Replace PDF</button></div><hr style="border:0;border-top:1px solid var(--line)">
  <div class="sb" style="padding:8px 0"><span><b>Report template</b><br><span class="sm mut">One-page A4 PDF, Arial, JoulesLabs blue header</span></span><button class="b sec" id="prevrep">${ic.eye}Preview with sample data</button></div></div>`;
@@ -721,7 +817,7 @@ function bind(){const $=s=>root.querySelector(s),$$=s=>root.querySelectorAll(s);
   $$('[data-delopt]').forEach(b=>b.onclick=()=>{const k=+b.dataset.delopt;q.o.splice(k,1);if(!q.m)q.p.splice(k,1);if(q.x===k+1)q.x=0;else if(q.x>k+1)q.x--;render()});
   if($('#addopt'))$('#addopt').onclick=()=>{q.o.push('New option');if(!q.m)q.p.push(1);render()};
   on('[data-lvn]',(x,v)=>d.LV[+x.dataset.lvn].l=v);on('[data-lvm]',(x,v)=>{d.LV[+x.dataset.lvm].min=+v;render()});
-  on('[data-int]',(x,v)=>d.LT[+x.dataset.int].internal=v);on('[data-ltm]',(x,v)=>d.LT[+x.dataset.ltm].m=v);on('[data-ltn]',(x,v)=>d.LT[+x.dataset.ltn].n=v);
+  on('[data-int]',(x,v)=>d.LT[+x.dataset.int].internal=v);on('[data-ltm]',(x,v)=>d.LT[+x.dataset.ltm].m=v);on('[data-ltn]',(x,v)=>d.LT[+x.dataset.ltn].n=v);on('[data-lts]',(x,v)=>d.LT[+x.dataset.lts].s=v);on('[data-ltt]',(x,v)=>d.LT[+x.dataset.ltt].t=v);
   on('[data-msg]',(x,v)=>{const [n,k]=x.dataset.msg.split('|');d.MSG[n][+k]=v});
   if($('#trybtn'))$('#trybtn').onclick=()=>{let a;try{a=JSON.parse('['+$('#tryin').value+']')}catch(e){$('#tryout').textContent='Could not read the answers. Use commas, and [ ] for multi-select.';return}
    if(a.length!==d.Q.length){$('#tryout').textContent=`Expected ${d.Q.length} answers, got ${a.length}.`;return}
@@ -762,7 +858,8 @@ function bind(){const $=s=>root.querySelector(s),$$=s=>root.querySelectorAll(s);
 }
 function route(){const h=(location.hash||'#dash').slice(1).split('/');S.route=h[0]||'dash';S.arg=h[1]||null;render();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);route();
-}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ew]');if(b){S.ew=b.dataset.ew==='600'?650:375;render()}});
+/*TEST*/}
 </script>
 </body>
 </html>
