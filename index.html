@@ -10,7 +10,7 @@
 /* matches jouleslabs.com/services/readiness: midnight #010109, electric-blue glow and wave lines, yellow calls to action
    VOICE: confident, warm, business — a consultancy's own diagnostic, not a quiz
    IDEA: a calm progress panel that ticks off each section as you answer
-   PICTURE: the live question card beside a 'Your progress' panel; after submitting, a thank-you card (no result on the site, v2.6 per PRD JL-AIRA-PRD01)
+   PICTURE: the live question card beside a 'Your progress' panel; after submitting, a thank-you card with an email notice, the level name and a section preview (no score or points on the site; v2.7 design approved 21 Dec 2026)
    COLOUR and TYPE: JoulesLabs blue field, yellow accent, ink text; Manrope
    LAYOUT: blue band with the working tool on top, explanation and privacy below */
 :root{color-scheme:dark;
@@ -64,17 +64,38 @@ label{font-size:14px;font-weight:600;display:grid;gap:6px}
 input,select{font:16px Manrope,sans-serif;min-height:46px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
 .full{grid-column:1/-1}.chk{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:14px}.chk input{min-height:20px;width:20px;margin-top:2px}
 .err{color:#c62828;font-size:13px;min-height:18px}
-.ty{text-align:center;max-width:620px;margin:0 auto;padding:12px 0}
-.ty .ic{width:72px;height:72px;border-radius:50%;background:#0054B8;color:#fff;display:grid;place-items:center;margin:0 auto 18px}
-.ty h2{font-size:clamp(24px,3vw,30px);margin:0 0 12px;font-weight:800}
-.ty p{margin:0 0 12px}.ty .acts{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:22px}
-.ty a.lnk{color:#0054B8;font-weight:700;text-decoration:none}.ty a.lnk:hover{text-decoration:underline}
+.ty .eb{font-size:13px;font-weight:700;letter-spacing:1.8px;color:#0054B8;text-transform:uppercase}
+.ty h2{margin:10px 0 0;font-size:clamp(30px,4vw,42px);line-height:1.15;font-weight:800;letter-spacing:-.5px}
+.ty .notice{margin-top:28px;background:#EEF3FA;border-left:4px solid #FEB909;border-radius:0 12px 12px 0;padding:24px 28px;display:flex;gap:20px;align-items:flex-start}
+.ty .notice .ico{flex:0 0 auto;width:48px;height:48px;border-radius:12px;background:#0054B8;display:flex;align-items:center;justify-content:center}
+.ty .notice h3{margin:0;font-size:20px;line-height:1.35;font-weight:800}
+.ty .notice p{margin:8px 0 0;font-size:15px;line-height:1.6;color:#5B6270}
+.ty .notice .mail{display:block;margin-top:2px;font-size:17px;font-weight:700;color:#0054B8;overflow-wrap:anywhere}
+.ty .notice .sm{font-size:14px}.ty .notice a{color:inherit}
+.ty .grid{margin-top:32px;display:flex;gap:32px}
+.ty .level{flex:0 0 38%;background:#0054B8;color:#fff;border-radius:12px;padding:28px}
+.ty .lab{font-size:12px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:#0054B8}
+.ty .level .lab{color:#D4F0FC}
+.ty .level .name{margin-top:10px;font-size:32px;line-height:1.15;font-weight:800}
+.ty .level .desc{margin-top:12px;font-size:15px;line-height:1.6;opacity:.92}
+.ty .secs{flex:1}
+.ty ul{list-style:none;margin:10px 0 0;padding:0}
+.ty li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #E3EAF4}
+.ty li:last-child{border-bottom:0}
+.ty .sn{font-size:16px;font-weight:600;line-height:1.35}
+.ty .tag{flex:0 0 auto;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}
+.ty .tag.t0{color:#B42318;background:#FDECEA}.ty .tag.t1{color:#8A5A00;background:#FFF4D6}.ty .tag.t2{color:#067647;background:#DCFAE6}
+.ty .foot{margin-top:28px;padding-top:26px;border-top:1px solid #E3EAF4;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.ty .foot p{margin:0;font-size:16px;line-height:1.5;color:#5B6270}
+.ty .btn{display:inline-block;text-align:center;background:#FEB909;color:#191B22;font-weight:800;font-size:16px;text-decoration:none;padding:16px 28px;border-radius:10px;white-space:nowrap}
+.ty .btn:hover{background:#f0ad00}
 .retry{background:#fdecea;color:#8a1c1c;border-radius:12px;padding:14px 16px;margin-top:16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:14px}
 .how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
 .how>div{border:1px solid var(--line);border-radius:14px;padding:20px;background:rgba(10,14,34,.6)}.how h3{margin:0 0 6px;font-size:17px;color:#fff}.how p{margin:0;color:var(--mut)}
 .small{font-size:13px;color:var(--mut)}
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.how{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){form.f,.opts.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.ty h2{font-size:30px}.ty .notice{flex-direction:column;gap:14px;padding:20px 18px;margin-top:22px}.ty .notice h3{font-size:18px}.ty .notice .mail{font-size:15px}.ty .grid{flex-direction:column;gap:20px;margin-top:24px}.ty .level{padding:22px 20px}.ty .level .name{font-size:28px}.ty .sn{font-size:15px}.ty li{padding:12px 0}.ty .foot{flex-direction:column;align-items:stretch;margin-top:20px;padding-top:22px}.ty .foot p{text-align:center}.ty .btn{display:block;padding:16px 18px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}header.top::before{transform:none}}
 </style>
 </head>
@@ -156,12 +177,16 @@ function scoreAll(ans){
   return{s,total,complete:s.every(x=>x>0),L:LV.find(l=>total>=l.min)||LV[3],ar};
 }
 // ===== END SCORING SPEC =====
-// v2.6: result texts (level and area messages) live only in Code.gs; the site shows no score, level or area result.
+// v2.7: the thank-you screen shows the level name, a one-line meaning and each section's rating (Strong / Developing / Early).
+// No score, points or percentages are shown on the site. The full report texts live in Code.gs (email).
+const TY_LINE={A:"Ready to implement AI now, with strong foundations in place.",B:"Ready to begin AI implementation, starting where results come fastest.",C:"Ready for first AI pilots, with a few foundations to strengthen.",D:"Ready to start the AI journey, beginning with a strong digital foundation."};
+const TY_SECTIONS=["About Your Organization","Current Technology Landscape","Challenges & Process Bottlenecks","Digitalization & People","Timing & Commitment"];
+const RATING=["Early","Developing","Strong"];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const app=document.getElementById('app'),stepsEl=document.getElementById('steps');
 const N=Q.length,FORM=N+1,RES=N+2; // screen 0 = Q1, screens 1..15 = Q2..Q16, 16 = Q17 + Q18, 17 = thank-you
-let st={v:'2.6',i:0,a:Array(N).fill(null),c:{}};
-try{const s=JSON.parse(sessionStorage.getItem('jl-aira')||'null');if(s&&s.v==='2.6'&&Array.isArray(s.a))st=s}catch(e){}
+let st={v:'2.7',i:0,a:Array(N).fill(null),c:{}};
+try{const s=JSON.parse(sessionStorage.getItem('jl-aira')||'null');if(s&&s.v==='2.7'&&Array.isArray(s.a))st=s}catch(e){}
 const save=()=>{try{sessionStorage.setItem('jl-aira',JSON.stringify(st))}catch(e){}};
 const sel=(q,v)=>q.m?(Array.isArray(v)?v:[]):(v?[v]:[]);
 // "Your progress": the five section names, ticked when every question in the section is answered (no scores shown)
@@ -226,7 +251,7 @@ function submit(){
   const r=scoreAll(st.a);if(!r.complete){st.i=1+r.s.findIndex(x=>!x);step();return}
   if(!SCRIPT_URL){st.sent=true;st.i=RES;step();return} // preview mode: nothing is saved or emailed
   btn.disabled=true;btn.textContent='Submitting…';er.textContent='';
-  const body={version:'2.6',company:st.c.co,business:st.c.bd,answers:st.a,priority:st.c.pr,name:st.c.nm,designation:st.c.ds,email:st.c.em,phone:st.c.ph,companyWebsite:st.c.ws,consent:true,fax_number:st.hp||'',page:location.href,referrer:document.referrer||''};
+  const body={version:'2.7',company:st.c.co,business:st.c.bd,answers:st.a,priority:st.c.pr,name:st.c.nm,designation:st.c.ds,email:st.c.em,phone:st.c.ph,companyWebsite:st.c.ws,consent:true,fax_number:st.hp||'',page:location.href,referrer:document.referrer||''};
   fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})
    .then(res=>res.json()).then(d=>{if(!d||!d.ok)throw new Error('not saved');st.sent=true;st.i=RES;step();window.scrollTo({top:0,behavior:'smooth'})})
    .catch(()=>{btn.disabled=false;btn.textContent='Submit and get my report';
@@ -236,14 +261,20 @@ function submit(){
 function thanks(){
   if(!st.sent){st.i=FORM;step();return}
   const first=(st.c.nm||'').trim().split(/\s+/)[0]||'';
+  const r=scoreAll(st.a); // same scoring as Code.gs; only the level name and section ratings are shown
   document.getElementById('side').hidden=true;document.querySelector('.hero').style.gridTemplateColumns='minmax(0,1fr)';
-  app.innerHTML=`<div class="ty"><div class="ic"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+  app.innerHTML=`<div class="ty"><div class="eb">Assessment complete &#10003;</div>
   <h2>Thank you, ${esc(first)}.</h2>
-  <p>Your answers have been received. Your AI Readiness Report for <b>${esc(st.c.co)}</b> is being prepared and will be sent to <b>${esc(st.c.em)}</b> shortly after it is generated.</p>
-  <p class="small">If it does not arrive within 15 minutes, please check your spam folder or write to <a class="lnk" href="mailto:hello@jouleslabs.com">hello@jouleslabs.com</a>.</p>
-  ${SCRIPT_URL?'':'<p class="small"><b>Preview mode:</b> no sheet is connected, so nothing was saved or emailed.</p>'}
-  <div class="acts"><a class="b go" href="${BOOKING_URL}" target="_blank" rel="noopener">Book your onsite AI Readiness Assessment</a>
-  <a class="lnk" href="https://jouleslabs.com" target="_blank" rel="noopener">Visit jouleslabs.com</a></div></div>`;
+  <div class="notice"><div class="ico" aria-hidden="true"><svg width="26" height="20" viewBox="0 0 26 20" fill="none"><rect x="1" y="1" width="24" height="18" rx="3" stroke="#fff" stroke-width="2"/><path d="M2 3l11 8 11-8" stroke="#FEB909" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div><h3>Your full AI Readiness Report is on its way</h3>
+    <p>We are sending the complete report for <strong style="color:#191B22">${esc(st.c.co)}</strong> to <span class="mail">${esc(st.c.em)}</span></p>
+    <p class="sm">Arrives within 15 minutes. Not in your inbox? Check spam, or write to <a href="mailto:hello@jouleslabs.com">hello@jouleslabs.com</a>.</p>
+    ${SCRIPT_URL?'':'<p class="sm"><b>Preview mode:</b> no sheet is connected, so nothing was saved or emailed.</p>'}</div></div>
+  <div class="grid"><div class="level"><div class="lab">Your readiness level</div><div class="name">${esc(r.L.l)}</div><div class="desc">${esc(TY_LINE[r.L.g])}</div></div>
+    <div class="secs"><div class="lab">A quick preview, by section</div>
+    <ul>${r.ar.map((x,k)=>`<li><span class="sn">${esc(TY_SECTIONS[k])}</span><span class="tag t${x.b}">${RATING[x.b]}</span></li>`).join('')}</ul></div></div>
+  <div class="foot"><p>Want to see where AI can release time in your teams?</p>
+    <a class="btn" href="${BOOKING_URL}" target="_blank" rel="noopener">Book your onsite assessment &rarr;</a></div></div>`;
 }
 if(st.i>=RES&&(!st.c.em||!st.sent))st.i=FORM;
 const hd=document.querySelector('header.top');
